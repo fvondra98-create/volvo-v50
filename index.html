@@ -20,7 +20,7 @@ pre{background:#161a20;border-radius:10px;padding:10px;font-size:11px;white-spac
 </style>
 </head>
 <body>
-<h1>V50 · test připojení</h1>
+<h1>V50 · test připojení 2</h1>
 <div id="st">Zapni zapalování, zavři Car Scanner a klepni na Připojit.</div>
 <button id="con">Připojit adaptér</button>
 <div class="g" id="g"></div>
@@ -44,8 +44,12 @@ const VALS=[
 VALS.forEach(v=>$("g").insertAdjacentHTML("beforeend",`<div class="t"><small>${v[1]}</small><b id="v${v[0]}">–</b><i>${v[2]}</i></div>`));
 
 let dev,rx,tx,buf="",done=null,chain=Promise.resolve(),running=false,logs=[];
+const U=x=>`0000${x}-0000-1000-8000-00805f9b34fb`;
+const why=e=>(e&&(e.message||e.name))||(typeof e==="string"?e:JSON.stringify(e))||"neznámá chyba";
+let step="";
 function log(s){logs.push(s);if(logs.length>600)logs.shift();$("log").textContent=logs.slice(-40).join("\n");$("log").scrollTop=1e6}
 const status=s=>$("st").textContent=s;
+const at=s=>{step=s;log("KROK: "+s);status(s+"…")};
 
 function onData(e){
   buf+=new TextDecoder().decode(e.target.value);
@@ -80,18 +84,22 @@ function payload(r,head){
 async function connect(){
   if(!navigator.bluetooth){status("Tenhle prohlížeč neumí Bluetooth. Otevři stránku v aplikaci Bluefy.");return}
   try{
-    status("Vyber OBDII…");
-    dev=await navigator.bluetooth.requestDevice({filters:[{name:"OBDII"},{services:[0xfff0]}],optionalServices:[0xfff0]});
+    at("výběr adaptéru (vyber OBDII)");
+    dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[U("fff0")]});
     dev.addEventListener("gattserverdisconnected",()=>{running=false;$("sup").disabled=$("dtc").disabled=true;$("con").disabled=false;status("Odpojeno.")});
-    $("con").disabled=true;status("Připojuji…");
-    const s=await (await dev.gatt.connect()).getPrimaryService(0xfff0);
-    rx=await s.getCharacteristic(0xfff1);
-    tx=await s.getCharacteristic(0xfff2);
+    $("con").disabled=true;at("připojení k "+(dev.name||"zařízení bez jména"));
+    const server=await dev.gatt.connect();
+    at("hledání služby FFF0");
+    const s=await server.getPrimaryService(U("fff0"));
+    at("otevření kanálů");
+    rx=await s.getCharacteristic(U("fff1"));
+    tx=await s.getCharacteristic(U("fff2"));
     rx.addEventListener("characteristicvaluechanged",onData);
     await rx.startNotifications();
+    at("nastavení adaptéru");
     try{await cmd("ATZ",4000)}catch(e){tx=rx;log("zkouším zápis přes FFF1")}
     for(const c of ["ATZ","ATE0","ATL0","ATS0","ATH0","ATSP0"])await cmd(c,6000);
-    status("Hledám řídicí jednotku…");
+    at("hledání řídicí jednotky");
     const first=await cmd("0100",15000);
     if(!payload(first,"4100"))throw new Error("auto neodpovídá, zkontroluj zapalování");
     status("Připojeno ✓");
@@ -99,7 +107,7 @@ async function connect(){
     try{await navigator.wakeLock.request("screen")}catch(e){}
     running=true;loop();
   }catch(e){
-    log("CHYBA: "+e.message);status("Nepovedlo se: "+e.message);$("con").disabled=false;
+    log("CHYBA ("+step+"): "+why(e));status("Nepovedlo se ("+step+"): "+why(e));$("con").disabled=false;
     if(dev&&dev.gatt.connected)dev.gatt.disconnect();
   }
 }
@@ -146,7 +154,7 @@ async function dtcs(){
   }
   log("KÓDY "+out.join(" · "));status(out.join(" · "));
 }
-const safe=f=>()=>f().catch(e=>{log("CHYBA: "+e.message);status(e.message)});
+const safe=f=>()=>f().catch(e=>{log("CHYBA: "+why(e));status(why(e))});
 $("con").onclick=connect;
 $("sup").onclick=safe(supported);
 $("dtc").onclick=safe(dtcs);
