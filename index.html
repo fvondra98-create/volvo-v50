@@ -3,46 +3,88 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>V50 test</title>
+<title>Volvo V50</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titillium+Web:wght@400;600;700;900&display=swap">
 <style>
-body{margin:0;background:#0b0d10;color:#fff;font-family:-apple-system,"Titillium Web",sans-serif;padding:16px 14px 40px}
-h1{font-size:18px;margin:0 0 4px;border-left:5px solid #e10600;padding-left:9px}
-#st{color:#00d2ff;font-size:14px;margin:8px 0 12px;min-height:18px}
-button{background:#161a20;color:#fff;border:1px solid #2b313a;border-radius:10px;padding:13px;font-size:15px;font-weight:600;width:100%;margin-top:8px}
-button#con{background:#e10600;border-color:#e10600}
+body{margin:0;background:#0b0d10;color:#f4f5f7;font-family:"Titillium Web",-apple-system,sans-serif}
+main{max-width:390px;margin:0 auto;padding:14px 16px 40px;display:flex;flex-direction:column;gap:12px}
+header{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #e10600;padding-bottom:6px}
+h1{margin:0;font-size:22px;font-weight:900;font-style:italic}
+#st{font-size:13px;font-weight:700;color:#aab2bd;text-align:right;max-width:210px}
+button{background:#161a20;color:#fff;border:1px solid #2b313a;border-radius:10px;padding:13px;font:700 15px inherit;font-family:inherit;width:100%}
+button.red{background:#e10600;border-color:#e10600}
 button:disabled{opacity:.4}
-.g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
-.t{background:#161a20;border-radius:10px;padding:10px}
-.t small{color:#8b93a1;display:block;font-size:12px}
-.t b{font-size:30px;font-variant-numeric:tabular-nums}
-.t i{color:#8b93a1;font-style:normal;font-size:13px;margin-left:4px}
-pre{background:#161a20;border-radius:10px;padding:10px;font-size:11px;white-space:pre-wrap;word-break:break-all;max-height:240px;overflow:auto}
+#revs{display:flex;gap:4px}#revs div{flex:1;height:14px;background:#262b33}
+#dial{position:relative;width:100%;aspect-ratio:1}
+#dial svg{width:100%;height:100%}
+#dial section{position:absolute;inset:16% 0 auto;text-align:center}
+#big{font-size:96px;line-height:1.15;font-weight:900;font-style:italic;font-variant-numeric:tabular-nums}
+.box{background:#161a20;border-radius:10px;padding:10px 14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.g .box{text-align:center;padding:8px}
+small{display:block;font-size:12px;color:#aab2bd}
+.g b{font-size:30px;font-weight:900;font-variant-numeric:tabular-nums}
+.bar{height:10px;background:#262b33;margin-top:4px}.bar div{height:10px;width:0;background:#e10600}
+details{background:#161a20;border-radius:10px;padding:10px 14px}summary{font-weight:700}
+details button{margin-top:8px;background:#222730}
+input{width:100%;box-sizing:border-box;background:#0b0d10;color:#fff;border:1px solid #2b313a;border-radius:8px;padding:10px;font-size:16px;margin-top:3px}
+label{display:block;font-size:13px;color:#aab2bd;margin-top:8px}
+pre{font-size:11px;white-space:pre-wrap;word-break:break-all;max-height:200px;overflow:auto}
 </style>
 </head>
 <body>
-<h1>V50 · test připojení 2</h1>
-<div id="st">Zapni zapalování, zavři Car Scanner a klepni na Připojit.</div>
-<button id="con">Připojit adaptér</button>
-<div class="g" id="g"></div>
-<button id="sup" disabled>Co auto umí posílat</button>
+<main>
+<header><h1>VOLVO V50</h1><span id="st">○ NEPŘIPOJENO</span></header>
+<button id="con" class="red">Připojit adaptér</button>
+<div id="revs" aria-label="Otáčky"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
+<div id="dial">
+<svg viewBox="0 0 350 350" fill="none" aria-hidden="true">
+<path d="M 20 163 A 155 155 0 0 1 330 163" stroke="#262b33" stroke-width="22"/><path id="aL" d="M 20 163 A 155 155 0 0 1 330 163" stroke="#b14cff" stroke-width="22" pathLength="100" stroke-dasharray="0 100"/>
+<path d="M 20 187 A 155 155 0 0 0 330 187" stroke="#262b33" stroke-width="22"/><path id="aC" d="M 20 187 A 155 155 0 0 0 330 187" stroke="#00d2ff" stroke-width="22" pathLength="100" stroke-dasharray="0 100"/>
+</svg>
+<section>
+<div style="font-size:14px;font-weight:700;color:#c98bff">OD TANKOVÁNÍ <span id="long">–</span></div>
+<div id="big">–</div>
+<div id="unit" style="font-size:18px;color:#aab2bd">l / 100 km</div>
+<div style="font-size:14px;font-weight:700;color:#00d2ff;margin-top:6px">AKTUÁLNÍ · ODHAD</div>
+</section>
+</div>
+<div class="box row"><span style="color:#aab2bd">Krátkodobá (10 km)</span><strong id="short">–</strong></div>
+<div class="g">
+<div class="box"><small>KM/H</small><b id="spd">–</b></div>
+<div class="box"><small>KVALT (odhad)</small><b id="gear" style="color:#ffd60a">–</b></div>
+<div class="box"><small>OT/MIN</small><b id="rpm">–</b></div>
+</div>
+<div><div class="row" style="font-size:14px"><span>ZÁTĚŽ MOTORU</span><strong id="load">–</strong></div><div class="bar"><div id="loadbar"></div></div></div>
+<div class="g">
+<div class="box"><small>VODA °C</small><b id="cool">–</b></div>
+<div class="box"><small>BATERIE V</small><b id="volt">–</b></div>
+<div class="box"><small>KČ/KM</small><b id="czk">–</b></div>
+<div class="box"><small>TURBO bar</small><b id="boost">–</b></div>
+<div class="box"><small>RAIL bar</small><b id="rail">–</b></div>
+<div class="box"><small>JÍZDA km</small><b id="km">0.0</b></div>
+</div>
+<button id="exp">Export záznamu jízdy</button>
+<details><summary>Tankování (do plné)</summary>
+<label>Natankováno litrů<input id="fL" inputmode="decimal"></label>
+<label>Cena za litr (Kč)<input id="fP" inputmode="decimal"></label>
+<label>Ujeto km od minulé plné<input id="fK" inputmode="decimal"></label>
+<button id="fill">Uložit tankování</button>
+<p id="fillmsg" style="font-size:13px;color:#aab2bd">Po druhém tankování do plné se odhad spotřeby opraví podle skutečnosti.</p>
+</details>
+<details><summary>Servis</summary>
 <button id="dtc" disabled>Načíst chybové kódy (nemaže)</button>
-<button id="cp">Zkopírovat záznam</button>
+<div id="codes" style="margin-top:8px;font-size:14px"></div>
+<p style="font-size:13px;color:#aab2bd">MAF <span id="maf">–</span> g/s · vzduch <span id="iat">–</span> °C</p>
+<button id="sup" disabled>Co auto umí posílat</button>
+<button id="cp">Zkopírovat záznam komunikace</button>
 <pre id="log"></pre>
+</details>
+</main>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
-const VALS=[
- ["010C","Otáčky","ot/min",d=>Math.round((d[0]*256+d[1])/4)],
- ["010D","Rychlost","km/h",d=>d[0]],
- ["0105","Chladicí kapalina","°C",d=>d[0]-40],
- ["ATRV","Napětí","V",null],
- ["0104","Zátěž motoru","%",d=>Math.round(d[0]*100/255)],
- ["010B","Tlak v sání","kPa",d=>d[0]],
- ["0110","Průtok vzduchu","g/s",d=>((d[0]*256+d[1])/100).toFixed(1)],
- ["010F","Teplota vzduchu","°C",d=>d[0]-40]
-];
-VALS.forEach(v=>$("g").insertAdjacentHTML("beforeend",`<div class="t"><small>${v[1]}</small><b id="v${v[0]}">–</b><i>${v[2]}</i></div>`));
-
 let dev,rx,tx,buf="",done=null,chain=Promise.resolve(),running=false,logs=[];
 const U=x=>`0000${x}-0000-1000-8000-00805f9b34fb`;
 const why=e=>(e&&(e.message||e.name))||(typeof e==="string"?e:JSON.stringify(e))||"neznámá chyba";
@@ -81,52 +123,6 @@ function payload(r,head){
   return f?bytes(f.slice(head.length)):null;
 }
 
-async function connect(){
-  if(!navigator.bluetooth){status("Tenhle prohlížeč neumí Bluetooth. Otevři stránku v aplikaci Bluefy.");return}
-  try{
-    at("výběr adaptéru (vyber OBDII)");
-    dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[U("fff0")]});
-    dev.addEventListener("gattserverdisconnected",()=>{running=false;$("sup").disabled=$("dtc").disabled=true;$("con").disabled=false;status("Odpojeno.")});
-    $("con").disabled=true;at("připojení k "+(dev.name||"zařízení bez jména"));
-    const server=await dev.gatt.connect();
-    at("hledání služby FFF0");
-    const s=await server.getPrimaryService(U("fff0"));
-    at("otevření kanálů");
-    rx=await s.getCharacteristic(U("fff1"));
-    tx=await s.getCharacteristic(U("fff2"));
-    rx.addEventListener("characteristicvaluechanged",onData);
-    await rx.startNotifications();
-    at("nastavení adaptéru");
-    try{await cmd("ATZ",4000)}catch(e){tx=rx;log("zkouším zápis přes FFF1")}
-    for(const c of ["ATZ","ATE0","ATL0","ATS0","ATH0","ATSP0"])await cmd(c,6000);
-    at("hledání řídicí jednotky");
-    const first=await cmd("0100",15000);
-    if(!payload(first,"4100"))throw new Error("auto neodpovídá, zkontroluj zapalování");
-    status("Připojeno ✓");
-    $("sup").disabled=$("dtc").disabled=false;
-    try{await navigator.wakeLock.request("screen")}catch(e){}
-    running=true;loop();
-  }catch(e){
-    log("CHYBA ("+step+"): "+why(e));status("Nepovedlo se ("+step+"): "+why(e));$("con").disabled=false;
-    if(dev&&dev.gatt.connected)dev.gatt.disconnect();
-  }
-}
-async function loop(){
-  let round=0;
-  while(running){
-    for(const [pid,,,f] of VALS){
-      if(!running)return;
-      try{
-        const r=await cmd(pid,4000,round>0);
-        let v="–";
-        if(!f){const m=r.match(/[\d.]+(?=V)/i);if(m)v=m[0]}
-        else{const d=payload(r,"41"+pid.slice(2));if(d&&d.length)v=f(d)}
-        $("v"+pid).textContent=v;
-      }catch(e){log(e.message);await new Promise(r=>setTimeout(r,500))}
-    }
-    round++;
-  }
-}
 async function supported(){
   const found=[];
   for(let base=0;base<=0x60;base+=0x20){
@@ -140,21 +136,169 @@ async function supported(){
   status("Auto hlásí "+found.length+" údajů. Zkopíruj záznam a pošli mi ho.");
 }
 const code=(a,b)=>"PCBU"[a>>6]+((a>>4)&3)+(a&15).toString(16).toUpperCase()+b.toString(16).padStart(2,"0").toUpperCase();
-async function dtcs(){
-  const can=parseInt((await cmd("ATDPN")).replace(/^A/i,""),16)>=6;
-  const out=[];
-  for(const [m,head,name] of [["03","43","uložené"],["07","47","čekající"]]){
-    const list=[];
-    for(const f of frames(await cmd(m,8000)).filter(l=>l.startsWith(head))){
-      let d=bytes(f.slice(2));
-      if(can)d=d.slice(1,1+d[0]*2);
+
+const store={get(k,d){try{return JSON.parse(localStorage.getItem("v50."+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem("v50."+k,JSON.stringify(v))}catch(e){}}};
+const cal=store.get("cal",{factor:1,price:0,l:0,km:0,fills:0});
+let trip=store.get("trip",[]),recent=[],last=0,km=0,warned=false;
+const S={};
+const fmt=(x,n=1)=>x.toFixed(n).replace(".",",");
+const set=(id,v)=>$(id).textContent=v;
+
+// ODHAD: výkon ze zátěže a otáček, křivka momentu sériového 2.0D; koriguje se tankováním
+function fuelRate(rpm,load,spd){
+  if(!rpm)return 0;
+  if(spd>20&&rpm>1200&&load<3)return 0;
+  const T=rpm<1000?180:rpm<2000?180+(rpm-1000)*.14:rpm<2750?320:Math.max(200,320-(rpm-2750)*.08);
+  const kw=load/100*T*rpm*Math.PI/30/1000;
+  return (kw*210/835+0.5*rpm/800)*cal.factor;
+}
+// přibližné převody 6st. manuálu: otáčky na 1 km/h
+function gear(rpm,spd){
+  if(spd<5||rpm<700)return "N";
+  const r=rpm/spd;
+  return r>90?1:r>52?2:r>36?3:r>28?4:r>23?5:6;
+}
+function render(){
+  const {rpm,spd,load}=S;
+  if(rpm!=null){set("rpm",rpm);[...$("revs").children].forEach((e,i)=>e.style.background=i<Math.round(rpm/450)?(i<6?"#3ddc84":i<8?"#ffd60a":"#e10600"):"#262b33")}
+  if(spd!=null)set("spd",spd);
+  if(load!=null){set("load",load+" %");$("loadbar").style.width=load+"%"}
+  if(rpm!=null&&spd!=null)set("gear",gear(rpm,spd));
+  if(rpm==null||spd==null||load==null)return;
+  const now=Date.now(),dt=last?Math.min((now-last)/1000,3):0;last=now;
+  const lh=fuelRate(rpm,load,spd),dl=lh*dt/3600,dk=spd*dt/3600;
+  km+=dk;cal.l+=dl;cal.km+=dk;
+  recent.push([dl,dk]);let sk=recent.reduce((a,x)=>a+x[1],0);
+  while(sk>10&&recent.length>1)sk-=recent.shift()[1];
+  const sl=recent.reduce((a,x)=>a+x[0],0);
+  const moving=spd>=5,cur=moving?lh/spd*100:lh;
+  set("big",fmt(Math.min(cur,99)));set("unit",moving?"l / 100 km":"l / h (stojíš)");
+  $("aC").setAttribute("stroke-dasharray",Math.min(100,cur/(moving?15:5)*100)+" 100");
+  const lg=cal.km>1?cal.l/cal.km*100:null;
+  set("long",lg==null?"–":fmt(lg));
+  $("aL").setAttribute("stroke-dasharray",Math.min(100,(lg||0)/15*100)+" 100");
+  set("short",sk>.3?fmt(sl/sk*100)+" l":"–");
+  set("czk",cal.price&&lg?fmt(lg*cal.price/100,2):"–");
+  set("km",fmt(km));
+}
+let lastRec=0;
+function record(){
+  const now=Date.now();if(now-lastRec<1000||S.rpm==null)return;lastRec=now;
+  trip.push([new Date(now).toISOString(),S.rpm,S.spd,S.load,S.map,S.cool,S.volt,S.rail,S.maf,S.iat]);
+  if(trip.length>20000)trip.shift();
+  if(trip.length%15===0){store.set("trip",trip);store.set("cal",cal)}
+}
+const POLL={
+  "010C":d=>S.rpm=Math.round((d[0]*256+d[1])/4),
+  "010D":d=>S.spd=d[0],
+  "0104":d=>S.load=Math.round(d[0]*100/255),
+  "010B":d=>{S.map=d[0];set("boost",fmt(Math.max(0,(d[0]-97)/100),2))},
+  "0105":d=>{S.cool=d[0]-40;set("cool",S.cool);$("cool").style.color=S.cool>=105?"#e10600":"";if(S.cool>=105&&!warned){warned=true;try{speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance("Pozor, vysoká teplota chladicí kapaliny"),{lang:"cs-CZ"}))}catch(e){}}if(S.cool<100)warned=false},
+  "0123":d=>{S.rail=Math.round((d[0]*256+d[1])/10);set("rail",S.rail)},
+  "0110":d=>{S.maf=(d[0]*256+d[1])/100;set("maf",fmt(S.maf))},
+  "010F":d=>{S.iat=d[0]-40;set("iat",S.iat)}
+};
+const SLOW=["010B","0105","ATRV","0123","0110","010F"];
+async function read(p){
+  try{
+    const r=await cmd(p,2500,true);
+    if(p==="ATRV"){const m=r.match(/[\d.]+(?=V)/i);if(m){S.volt=+m[0];set("volt",fmt(S.volt));$("volt").style.color=S.volt<12?"#e10600":""}return true}
+    const d=payload(r,"41"+p.slice(2));
+    if(d&&d.length)POLL[p](d);else if(!read.seen[p]){read.seen[p]=1;log(p+" neplatná odpověď: "+r)}
+    return true;
+  }catch(e){log(why(e));return false}
+}
+read.seen={};
+async function loop(){
+  let i=0,fails=0;
+  while(running){
+    for(const p of ["010C","010D","0104",SLOW[i++%SLOW.length]]){
+      if(!running)return;
+      if(await read(p))fails=0;else{fails++;await new Promise(r=>setTimeout(r,400))}
+    }
+    if(fails>=4){status("● ADAPTÉR NEODPOVÍDÁ");last=0}else{status("● ADAPTÉR PŘIPOJEN");render();record()}
+  }
+}
+function disconnected(){running=false;last=0;store.set("trip",trip);store.set("cal",cal);$("sup").disabled=$("dtc").disabled=true;$("con").disabled=false;$("con").hidden=false;status("○ ODPOJENO")}
+async function connect(){
+  if(!navigator.bluetooth){status("Otevři stránku v aplikaci Bluefy.");return}
+  try{
+    at("výběr adaptéru (vyber OBDII)");
+    dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[U("fff0")]});
+    dev.addEventListener("gattserverdisconnected",disconnected);
+    $("con").disabled=true;at("připojení");
+    const s=await (await dev.gatt.connect()).getPrimaryService(U("fff0"));
+    rx=await s.getCharacteristic(U("fff1"));tx=await s.getCharacteristic(U("fff2"));
+    rx.addEventListener("characteristicvaluechanged",onData);
+    await rx.startNotifications();
+    at("nastavení adaptéru");
+    try{await cmd("ATZ",4000)}catch(e){tx=rx;log("zkouším zápis přes FFF1")}
+    for(const c of ["ATZ","ATE0","ATL0","ATS0","ATH0","ATSP0"])await cmd(c,6000);
+    at("hledání řídicí jednotky");
+    if(!payload(await cmd("0100",15000),"4100"))throw new Error("auto neodpovídá, zkontroluj zapalování");
+    $("sup").disabled=$("dtc").disabled=false;$("con").hidden=true;
+    try{await navigator.wakeLock.request("screen")}catch(e){}
+    running=true;last=0;loop();
+  }catch(e){
+    log("CHYBA ("+step+"): "+why(e));status("Nepovedlo se ("+step+"): "+why(e));$("con").disabled=false;
+    if(dev&&dev.gatt.connected)dev.gatt.disconnect();
+  }
+}
+// kódy: když přijde méně bajtů, než odpověď ohlásí, čti znovu
+async function readCodes(m,head,can){
+  let best={list:[],full:false};
+  for(let n=0;n<3;n++){
+    const r=await cmd(m,8000);
+    const len=r.match(/^\s*([0-9A-F]{3})\s*[\r\n]/i);
+    const f=frames(r).filter(l=>l.startsWith(head));
+    const list=[];let full=f.length>0||/NO DATA/i.test(r);
+    for(const x of f){
+      let d=bytes(x.slice(2));
+      if(len&&bytes(x).length<parseInt(len[1],16))full=false;
+      if(can){if(d.length<1+d[0]*2)full=false;d=d.slice(1,1+d[0]*2)}
       for(let i=0;i+1<d.length;i+=2)if(d[i]||d[i+1])list.push(code(d[i],d[i+1]));
     }
-    out.push(name+": "+(list.join(", ")||"žádné"));
+    if(full||list.length>best.list.length)best={list,full};
+    if(full)break;
   }
-  log("KÓDY "+out.join(" · "));status(out.join(" · "));
+  return best;
 }
-const safe=f=>()=>f().catch(e=>{log("CHYBA: "+why(e));status(why(e))});
+async function dtcs(){
+  set("codes","Čtu…");
+  const can=parseInt((await cmd("ATDPN")).replace(/^A/i,""),16)>=6;
+  const hidden=store.get("hidden",[]),box=$("codes"),res=[];
+  for(const [m,head,name] of [["03","43","Uložené"],["07","47","Čekající"]])res.push([name,await readCodes(m,head,can)]);
+  box.textContent="";
+  for(const [name,{list,full}] of res){
+    const vis=list.filter(c=>!hidden.includes(c));
+    const p=document.createElement("div");
+    p.textContent=name+": "+(vis.join(", ")||(full?"žádné":"nenačteno"))+(full?"":" (neúplné)")+(list.length>vis.length?" · skryto "+(list.length-vis.length):"");
+    box.append(p);log(p.textContent);
+  }
+  const b=document.createElement("button"),has=hidden.includes("P2584");
+  b.textContent=has?"Zobrazit i P2584":"Skrýt P2584 (aditivum)";
+  b.onclick=safe(()=>{store.set("hidden",has?[]:["P2584"]);return dtcs()});
+  box.append(b);
+}
+$("fill").onclick=()=>{
+  const n=id=>parseFloat($(id).value.replace(",","."))||0,l=n("fL"),price=n("fP"),k=n("fK");
+  if(price)cal.price=price;
+  let msg="Uloženo.";
+  if(cal.fills&&l>0&&k>50&&cal.km>50){
+    const f=cal.factor*(l/k)/(cal.l/cal.km);
+    if(f>.5&&f<2){cal.factor=f;msg="Skutečná spotřeba "+fmt(l/k*100)+" l/100 km, odhad upraven."}else msg="Čísla moc nesedí, odhad neměním. Zkontroluj je."
+  }else if(cal.fills)msg="Uloženo. Na opravu odhadu je potřeba aspoň 50 km zaznamenaných appkou.";
+  cal.fills++;cal.l=0;cal.km=0;store.set("cal",cal);set("fillmsg",msg);
+};
+$("exp").onclick=async()=>{
+  if(!trip.length){status("Zatím není co exportovat.");return}
+  const csv="cas;otacky;rychlost;zatez;tlak_sani_kPa;voda;napeti;rail_bar;maf;vzduch\n"+trip.map(r=>r.map(x=>x??"").join(";")).join("\n");
+  const file=new File([csv],"v50-jizda.csv",{type:"text/csv"});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file]});
+    else{await navigator.clipboard.writeText(csv);status("Záznam zkopírován do schránky.")}}
+  catch(e){status("Export: "+why(e))}
+};
+const safe=f=>()=>Promise.resolve(f()).catch(e=>{log("CHYBA: "+why(e));status(why(e))});
 $("con").onclick=connect;
 $("sup").onclick=safe(supported);
 $("dtc").onclick=safe(dtcs);
