@@ -52,7 +52,7 @@ body.eco #eco,body.sport #sport{display:block}body.sport #dial{display:none}
 </head>
 <body>
 <main>
-<header><h1>VOLVO V50 <small style="display:inline">v10</small></h1><span id="st">○ NEPŘIPOJENO</span></header>
+<header><h1>VOLVO V50 <small style="display:inline">v13</small></h1><span id="st">○ NEPŘIPOJENO</span></header>
 <button id="con" class="red">Připojit adaptér</button>
 <div id="modes"><button id="m0">ZÁKLAD</button><button id="m1">ECO</button><button id="m2">SPORT</button></div>
 <div id="eco"><div style="color:#3ddc84;font-weight:700">ECO SKÓRE</div><div class="huge" id="eS">–</div><div id="eTip" style="margin:6px 0 10px;font-size:15px">Hodnotím po prvním kilometru.</div>
@@ -88,7 +88,7 @@ body.eco #eco,body.sport #sport{display:block}body.sport #dial{display:none}
 <div class="box"><small>KVALT (odhad)</small><b id="gear" style="color:#ffd60a">–</b></div>
 <div class="box"><small>VODA °C</small><b id="cool">–</b></div>
 <div class="box"><small>JÍZDA km</small><b id="km">0.0</b></div>
-<div class="box"><small>CENA Kč</small><b id="tc">–</b></div>
+<div class="box"><small id="tcl">CENA za jízdu</small><b id="tc">–</b></div>
 <div class="box"><small>10 km l/100</small><b id="short">–</b></div>
 <div class="box"><small>ÚSPORA Kč</small><b id="ts">–</b></div>
 </div>
@@ -100,11 +100,12 @@ body.eco #eco,body.sport #sport{display:block}body.sport #dial{display:none}
 <div class="box"><small>TURBO bar</small><b id="boost">–</b></div>
 <div class="box"><small>RAIL bar</small><b id="rail">–</b></div>
 <div class="box"><small>BATERIE V</small><b id="volt">–</b></div>
-<div class="box"><small>KČ/KM</small><b id="czk">–</b></div>
 </div></details>
 <div class="box"><div class="row"><strong>Tahle jízda</strong><span id="rT" style="color:#aab2bd">0 min · 0,0 km</span></div>
 <div class="row"><span>Spotřeba</span><span id="rL">–</span></div>
 <div class="row"><span>Cena cesty</span><span id="rC">–</span></div>
+<div class="row"><span id="rAn">Amortizace</span><span id="rA">–</span></div>
+<div class="row"><strong>Celkem</strong><strong id="rSum">–</strong></div>
 <div class="row"><span id="rSn">Úspora proti normě</span><span id="rS">–</span></div>
 <div class="row"><span>Na neutrál</span><span id="rN">0,0 km · 0:00</span></div>
 <div class="row"><span>Spáleno na neutrál</span><span id="rNl">0,00 l</span></div></div>
@@ -126,6 +127,13 @@ body.eco #eco,body.sport #sport{display:block}body.sport #dial{display:none}
 <label>Cena za litr (Kč)<input id="fP" inputmode="decimal"></label>
 <label>Ujeto km od minulé plné<input id="fK" inputmode="decimal"></label>
 <p>Norma pro srovnání (l/100 km; tovární kombinovaná je 5,7, běžný provoz ber 6,5)<br><input id="fB" inputmode="decimal" placeholder="6,5" style="font-size:16px;padding:8px"></p>
+<p style="margin-bottom:0"><strong>Amortizace</strong> <span id="amv"></span></p>
+<label>Výměna oleje a filtrů (Kč)<input id="wOil" inputmode="decimal"></label>
+<label>Interval oleje (km)<input id="wOilKm" inputmode="numeric"></label>
+<label>Sada pneu (Kč)<input id="wTy" inputmode="decimal"></label>
+<label>Životnost pneu (km)<input id="wTyKm" inputmode="numeric"></label>
+<label>Opravy za rok (Kč)<input id="wRep" inputmode="numeric"></label>
+<label>Nájezd za rok (km)<input id="wYear" inputmode="numeric"></label>
 <button id="fill">Uložit tankování</button>
 <p id="fillmsg" style="font-size:13px;color:#aab2bd">Po druhém tankování do plné se odhad spotřeby opraví podle skutečnosti.</p>
 </details>
@@ -235,7 +243,7 @@ function render(){
   set("long",lg==null?"–":fmt(lg));
   $("aL").setAttribute("stroke-dasharray",Math.min(100,(lg||0)/15*100)+" 100");
   set("short",sk>.3?fmt(sl/sk*100):"–");
-  set("czk",cal.price&&lg?fmt(lg*cal.price/100,2):"–");
+  
   set("km",fmt(km));
   if(dt){ride.id=ride.id||now;ride.km+=dk;ride.l+=dl;ride.t+=dt;
     if(spd>10&&gear(rpm,spd)==="N"){ride.nKm+=dk;ride.nT+=dt;ride.nL+=dl}}
@@ -275,9 +283,15 @@ function setMode(m){mode=m;store.set("mode",m);document.body.className=["","eco"
 [0,1,2].forEach(i=>$("m"+i).onclick=()=>setMode(i));setMode(mode);
 const clock=s=>{s=Math.round(s);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
 const base=()=>cal.base||6.5;
+const W={wOil:1500,wOilKm:10000,wTy:6500,wTyKm:40000,wRep:10000,wYear:20000};
+const wear=()=>({...W,...cal.w});
+const am=()=>{const w=wear();return w.wOil/w.wOilKm+w.wTy/w.wTyKm+w.wRep/w.wYear};
+function showWear(){const w=wear();for(const k in W)$(k).value=w[k];set("amv",fmt(am(),2)+" Kč/km")}
 function showRide(){
   const r=ride,save=base()*r.km/100-r.l,ok=cal.price&&r.km>.5;
-  set("tc",ok?Math.round(r.l*cal.price):"–");set("ts",ok?Math.round(save*cal.price):"–");$("ts").style.color=save<0?"#e10600":"#3ddc84";
+  const worn=r.km*am(),total=ok?Math.round(r.l*cal.price+worn):null;
+  set("tc",ok?total+" Kč":"–");set("tcl","CELKEM za "+fmt(r.km)+" km");
+  set("rAn","Amortizace ("+fmt(am(),2)+" Kč/km)");set("rA",Math.round(worn)+" Kč");set("rSum",ok?total+" Kč":"zadej cenu nafty");set("ts",ok?Math.round(save*cal.price):"–");$("ts").style.color=save<0?"#e10600":"#3ddc84";
   set("rT",Math.round(r.t/60)+" min · "+fmt(r.km)+" km");
   set("rL",r.km>.5?fmt(r.l,2)+" l · "+fmt(r.l/r.km*100)+" l/100":"–");
   set("rC",cal.price?Math.round(r.l*cal.price)+" Kč":"zadej cenu v Tankování");
@@ -300,14 +314,14 @@ function showHist(){
     const best=Math.min(...g.map(x=>x.l/x.km*100)),fast=Math.min(...g.map(x=>x.t));
     for(const x of g.slice(-6).reverse()){
       const c=x.l/x.km*100;
-      line(new Date(x.id).toLocaleDateString("cs-CZ")+" · "+Math.round(x.t/60)+" min"+(g.length>1&&x.t===fast?" ⚡":"")+" · "+fmt(x.km)+" km · "+fmt(c)+" l/100"+(g.length>1&&c===best?" ★":"")+(x.price?" · "+Math.round(x.l*x.price)+" Kč":"")+" · neutrál "+fmt(x.nKm)+" km"+(eco({...NEW(),...x})&&x.mv?" · eco "+eco(x).total:""));
+      line(new Date(x.id).toLocaleDateString("cs-CZ")+" · "+Math.round(x.t/60)+" min"+(g.length>1&&x.t===fast?" ⚡":"")+" · "+fmt(x.km)+" km · "+fmt(c)+" l/100"+(g.length>1&&c===best?" ★":"")+(x.price?" · "+Math.round(x.l*x.price)+" Kč, s amortizací "+Math.round(x.l*x.price+x.km*(x.am??am()))+" Kč":"")+" · neutrál "+fmt(x.nKm)+" km"+(eco({...NEW(),...x})&&x.mv?" · eco "+eco(x).total:""));
     }
   }
 }
 $("rSave").onclick=()=>{
   if(ride.km<1){set("rSave","Jízda je moc krátká na uložení");return}
   const h=store.get("hist",[]).filter(x=>x.id!==ride.id);
-  h.push({...ride,name:$("rName").value.trim(),price:cal.price});
+  h.push({...ride,name:$("rName").value.trim(),price:cal.price,am:am()});
   store.set("hist",h);set("rSave","Uloženo ✓");showHist();
 };
 let lastRec=0;
@@ -412,13 +426,14 @@ $("fill").onclick=()=>{
   const n=id=>parseFloat($(id).value.replace(",","."))||0,l=n("fL"),price=n("fP"),k=n("fK");
   if(price)cal.price=price;
   if(n("fB"))cal.base=n("fB");
+  cal.w={...wear()};for(const k in W){const v=n(k);if(v>0||(v===0&&$(k).value.trim()==="0"&&!/Km|Year/.test(k)))cal.w[k]=v}
   let msg="Uloženo.";
   if(cal.fills&&l>0&&k>50&&cal.km>50){
     const f=cal.factor*(l/k)/(cal.l/cal.km);
     if(f>.5&&f<2){cal.factor=f;msg="Skutečná spotřeba "+fmt(l/k*100)+" l/100 km, odhad upraven."}else msg="Čísla moc nesedí, odhad neměním. Zkontroluj je."
   }else if(cal.fills)msg="Uloženo. Na opravu odhadu je potřeba aspoň 50 km zaznamenaných appkou.";
   if(l>0){cal.fills++;cal.l=0;cal.km=0}else msg="Uloženo.";
-  store.set("cal",cal);set("fillmsg",msg);showRide();
+  store.set("cal",cal);set("fillmsg",msg);showRide();showWear();
 };
 $("exp").onclick=async()=>{
   if(!trip.length){status("Zatím není co exportovat.");return}
@@ -494,7 +509,7 @@ $("new").onclick=()=>{
   trip=[];store.set("trip2",trip);ride=NEW();store.set("ride",ride);showRide();showEco();$("rName").value="";set("rSave","Uložit tuhle jízdu");set("aup","0,0");set("adn","0,0");prof=[];up=down=dist=km=0;ref=prev=null;
   $("prof").firstElementChild.setAttribute("points","");set("climb","↑ 0 m · ↓ 0 m");set("km","0,0");
 };
-showRide();showEco();showHist();
+showRide();showEco();showHist();showWear();
 const safe=f=>()=>Promise.resolve(f()).catch(e=>{log("CHYBA: "+why(e));status(why(e))});
 $("con").onclick=connect;
 $("sup").onclick=safe(supported);
