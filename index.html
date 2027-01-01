@@ -35,7 +35,7 @@ pre{font-size:11px;white-space:pre-wrap;word-break:break-all;max-height:200px;ov
 </head>
 <body>
 <main>
-<header><h1>VOLVO V50</h1><span id="st">○ NEPŘIPOJENO</span></header>
+<header><h1>VOLVO V50 <small style="display:inline">v7</small></h1><span id="st">○ NEPŘIPOJENO</span></header>
 <button id="con" class="red">Připojit adaptér</button>
 <div id="revs" aria-label="Otáčky"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
 <div id="dial">
@@ -65,18 +65,36 @@ pre{font-size:11px;white-space:pre-wrap;word-break:break-all;max-height:200px;ov
 <div class="box"><small>RAIL bar</small><b id="rail">–</b></div>
 <div class="box"><small>JÍZDA km</small><b id="km">0.0</b></div>
 </div>
+<div class="box"><div class="row"><strong>Tahle jízda</strong><span id="rT" style="color:#aab2bd">0 min · 0,0 km</span></div>
+<div class="row"><span>Spotřeba</span><span id="rL">–</span></div>
+<div class="row"><span>Cena cesty</span><span id="rC">–</span></div>
+<div class="row"><span id="rSn">Úspora proti normě</span><span id="rS">–</span></div>
+<div class="row"><span>Na neutrál</span><span id="rN">0,0 km · 0:00</span></div>
+<div class="row"><span>Spáleno na neutrál</span><span id="rNl">0,00 l</span></div></div>
+<details><summary>Trasy a porovnání</summary>
+<p><input id="rName" placeholder="Název, např. Praha → Jihlava" style="width:100%;font-size:16px;padding:8px"></p>
+<button id="rSave">Uložit tuhle jízdu</button>
+<div id="rHist" style="font-size:14px"></div></details>
+<div class="box"><div class="row"><span style="color:#aab2bd">Výškový profil</span><strong id="gps">GPS čeká na připojení</strong></div>
+<svg id="prof" viewBox="0 0 300 70" preserveAspectRatio="none" style="width:100%;height:70px;margin-top:6px" aria-label="Výškový profil"><polyline fill="none" stroke="#00d2ff" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+<div class="row" style="font-size:13px;color:#aab2bd"><span id="alt">– m n. m.</span><span id="climb">↑ 0 m · ↓ 0 m</span></div></div>
+<details><summary>Zrychlení (jen na uzavřené trati)</summary>
+<button id="acc" disabled>Připravit měření (z místa)</button>
+<p id="accres" style="font-size:15px">Zastav, klepni na Připravit a rozjeď se. Během jízdy na telefon nesahej.</p>
+</details>
 <button id="exp">Export záznamu jízdy</button>
+<button id="new">Nová jízda (smaže záznam)</button>
 <details><summary>Tankování (do plné)</summary>
 <label>Natankováno litrů<input id="fL" inputmode="decimal"></label>
 <label>Cena za litr (Kč)<input id="fP" inputmode="decimal"></label>
 <label>Ujeto km od minulé plné<input id="fK" inputmode="decimal"></label>
+<p>Norma pro srovnání (l/100 km; tovární kombinovaná je 5,7, běžný provoz ber 6,5)<br><input id="fB" inputmode="decimal" placeholder="6,5" style="font-size:16px;padding:8px"></p>
 <button id="fill">Uložit tankování</button>
 <p id="fillmsg" style="font-size:13px;color:#aab2bd">Po druhém tankování do plné se odhad spotřeby opraví podle skutečnosti.</p>
 </details>
 <details><summary>Servis</summary>
 <button id="dtc" disabled>Načíst chybové kódy (nemaže)</button>
 <div id="codes" style="margin-top:8px;font-size:14px"></div>
-<p style="font-size:13px;color:#aab2bd">MAF <span id="maf">–</span> g/s · vzduch <span id="iat">–</span> °C</p>
 <button id="sup" disabled>Co auto umí posílat</button>
 <button id="cp">Zkopírovat záznam komunikace</button>
 <pre id="log"></pre>
@@ -139,8 +157,10 @@ const code=(a,b)=>"PCBU"[a>>6]+((a>>4)&3)+(a&15).toString(16).toUpperCase()+b.to
 
 const store={get(k,d){try{return JSON.parse(localStorage.getItem("v50."+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem("v50."+k,JSON.stringify(v))}catch(e){}}};
 const cal=store.get("cal",{factor:1,price:0,l:0,km:0,fills:0});
-let trip=store.get("trip",[]),recent=[],last=0,km=0,warned=false;
+let trip=store.get("trip2",[]),recent=[],last=0,km=0,warned=false;
 const S={};
+const NEW=()=>({id:0,km:0,l:0,t:0,nKm:0,nT:0,nL:0,a:null,b:null});
+let ride=store.get("ride",NEW());
 const fmt=(x,n=1)=>x.toFixed(n).replace(".",",");
 const set=(id,v)=>$(id).textContent=v;
 
@@ -154,9 +174,9 @@ function fuelRate(rpm,load,spd){
 }
 // přibližné převody 6st. manuálu: otáčky na 1 km/h
 function gear(rpm,spd){
-  if(spd<5||rpm<700)return "N";
+  if(spd<5||rpm<950)return "N";
   const r=rpm/spd;
-  return r>90?1:r>52?2:r>36?3:r>28?4:r>23?5:6;
+  return r>90?1:r>55?2:r>36?3:r>26?4:r>19.8?5:6;
 }
 function render(){
   const {rpm,spd,load}=S;
@@ -180,13 +200,52 @@ function render(){
   set("short",sk>.3?fmt(sl/sk*100)+" l":"–");
   set("czk",cal.price&&lg?fmt(lg*cal.price/100,2):"–");
   set("km",fmt(km));
+  if(dt){ride.id=ride.id||now;ride.km+=dk;ride.l+=dl;ride.t+=dt;
+    if(spd>10&&gear(rpm,spd)==="N"){ride.nKm+=dk;ride.nT+=dt;ride.nL+=dl}}
+  showRide();
 }
+const clock=s=>{s=Math.round(s);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+const base=()=>cal.base||6.5;
+function showRide(){
+  const r=ride,save=base()*r.km/100-r.l;
+  set("rT",Math.round(r.t/60)+" min · "+fmt(r.km)+" km");
+  set("rL",r.km>.5?fmt(r.l,2)+" l · "+fmt(r.l/r.km*100)+" l/100":"–");
+  set("rC",cal.price?Math.round(r.l*cal.price)+" Kč":"zadej cenu v Tankování");
+  set("rSn",(save<0?"Navíc":"Úspora")+" proti "+fmt(base())+" l/100");
+  set("rS",r.km>.5?fmt(Math.abs(save),2)+" l"+(cal.price?" · "+Math.round(Math.abs(save)*cal.price)+" Kč":""):"–");
+  $("rS").style.color=save<0?"#e10600":"#3ddc84";
+  set("rN",fmt(r.nKm)+" km · "+clock(r.nT));set("rNl",fmt(r.nL,2)+" l");
+}
+// trasy: stejný směr = stejný název, nebo start i cíl do 3 km
+const far=(a,b)=>a&&b?Math.hypot(a[0]-b[0],(a[1]-b[1])*Math.cos(a[0]*Math.PI/180))*111.32:1e9;
+const same=(x,y)=>(x.name&&x.name.toLowerCase()===y.name.toLowerCase())||(far(x.a,y.a)<3&&far(x.b,y.b)<3);
+function showHist(){
+  const h=store.get("hist",[]),box=$("rHist");box.textContent="";
+  const line=(t,b)=>{const e=document.createElement("p");e.textContent=t;if(b)e.style.fontWeight="700";box.append(e)};
+  if(!h.length){line("Zatím žádná uložená jízda.");return}
+  const groups=[];
+  for(const x of h){const g=groups.find(g=>g.some(y=>same(x,y)));if(g)g.push(x);else groups.push([x])}
+  for(const g of groups){
+    line((g.find(x=>x.name)?.name||"Trasa bez názvu")+" ("+g.length+"×)",true);
+    const best=Math.min(...g.map(x=>x.l/x.km*100)),fast=Math.min(...g.map(x=>x.t));
+    for(const x of g.slice(-6).reverse()){
+      const c=x.l/x.km*100;
+      line(new Date(x.id).toLocaleDateString("cs-CZ")+" · "+Math.round(x.t/60)+" min"+(g.length>1&&x.t===fast?" ⚡":"")+" · "+fmt(x.km)+" km · "+fmt(c)+" l/100"+(g.length>1&&c===best?" ★":"")+(x.price?" · "+Math.round(x.l*x.price)+" Kč":"")+" · neutrál "+fmt(x.nKm)+" km");
+    }
+  }
+}
+$("rSave").onclick=()=>{
+  if(ride.km<1){set("rSave","Jízda je moc krátká na uložení");return}
+  const h=store.get("hist",[]).filter(x=>x.id!==ride.id);
+  h.push({...ride,name:$("rName").value.trim(),price:cal.price});
+  store.set("hist",h);set("rSave","Uloženo ✓");showHist();
+};
 let lastRec=0;
 function record(){
   const now=Date.now();if(now-lastRec<1000||S.rpm==null)return;lastRec=now;
-  trip.push([new Date(now).toISOString(),S.rpm,S.spd,S.load,S.map,S.cool,S.volt,S.rail,S.maf,S.iat]);
+  trip.push([new Date(now).toISOString(),S.rpm,S.spd,S.load,S.map,S.cool,S.volt,S.rail,G.lat,G.lon,G.alt,G.acc]);
   if(trip.length>20000)trip.shift();
-  if(trip.length%15===0){store.set("trip",trip);store.set("cal",cal)}
+  if(trip.length%15===0){store.set("trip2",trip);store.set("cal",cal);store.set("ride",ride)}
 }
 const POLL={
   "010C":d=>S.rpm=Math.round((d[0]*256+d[1])/4),
@@ -194,11 +253,9 @@ const POLL={
   "0104":d=>S.load=Math.round(d[0]*100/255),
   "010B":d=>{S.map=d[0];set("boost",fmt(Math.max(0,(d[0]-97)/100),2))},
   "0105":d=>{S.cool=d[0]-40;set("cool",S.cool);$("cool").style.color=S.cool>=105?"#e10600":"";if(S.cool>=105&&!warned){warned=true;try{speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance("Pozor, vysoká teplota chladicí kapaliny"),{lang:"cs-CZ"}))}catch(e){}}if(S.cool<100)warned=false},
-  "0123":d=>{S.rail=Math.round((d[0]*256+d[1])/10);set("rail",S.rail)},
-  "0110":d=>{S.maf=(d[0]*256+d[1])/100;set("maf",fmt(S.maf))},
-  "010F":d=>{S.iat=d[0]-40;set("iat",S.iat)}
+  "0123":d=>{S.rail=Math.round((d[0]*256+d[1])/10);set("rail",S.rail)}
 };
-const SLOW=["010B","0105","ATRV","0123","0110","010F"];
+const SLOW=["010B","0105","ATRV","0123"];
 async function read(p){
   try{
     const r=await cmd(p,2500,true);
@@ -212,14 +269,14 @@ read.seen={};
 async function loop(){
   let i=0,fails=0;
   while(running){
-    for(const p of ["010C","010D","0104",SLOW[i++%SLOW.length]]){
+    for(const p of (acc?["010D"]:["010C","010D","0104",SLOW[i++%SLOW.length]])){
       if(!running)return;
-      if(await read(p))fails=0;else{fails++;await new Promise(r=>setTimeout(r,400))}
+      if(await read(p)){fails=0;if(p==="010D")measure()}else{fails++;await new Promise(r=>setTimeout(r,400))}
     }
     if(fails>=4){status("● ADAPTÉR NEODPOVÍDÁ");last=0}else{status("● ADAPTÉR PŘIPOJEN");render();record()}
   }
 }
-function disconnected(){running=false;last=0;store.set("trip",trip);store.set("cal",cal);$("sup").disabled=$("dtc").disabled=true;$("con").disabled=false;$("con").hidden=false;status("○ ODPOJENO")}
+function disconnected(){stopGps();acc=null;$("acc").disabled=true;running=false;last=0;store.set("trip2",trip);store.set("cal",cal);store.set("ride",ride);$("sup").disabled=$("dtc").disabled=true;$("con").disabled=false;$("con").hidden=false;status("○ ODPOJENO")}
 async function connect(){
   if(!navigator.bluetooth){status("Otevři stránku v aplikaci Bluefy.");return}
   try{
@@ -238,7 +295,7 @@ async function connect(){
     if(!payload(await cmd("0100",15000),"4100"))throw new Error("auto neodpovídá, zkontroluj zapalování");
     $("sup").disabled=$("dtc").disabled=false;$("con").hidden=true;
     try{await navigator.wakeLock.request("screen")}catch(e){}
-    running=true;last=0;loop();
+    running=true;last=0;$("acc").disabled=false;startGps();loop();
   }catch(e){
     log("CHYBA ("+step+"): "+why(e));status("Nepovedlo se ("+step+"): "+why(e));$("con").disabled=false;
     if(dev&&dev.gatt.connected)dev.gatt.disconnect();
@@ -275,29 +332,84 @@ async function dtcs(){
     p.textContent=name+": "+(vis.join(", ")||(full?"žádné":"nenačteno"))+(full?"":" (neúplné)")+(list.length>vis.length?" · skryto "+(list.length-vis.length):"");
     box.append(p);log(p.textContent);
   }
-  const b=document.createElement("button"),has=hidden.includes("P2584");
-  b.textContent=has?"Zobrazit i P2584":"Skrýt P2584 (aditivum)";
-  b.onclick=safe(()=>{store.set("hidden",has?[]:["P2584"]);return dtcs()});
+  const b=document.createElement("button"),has=hidden.length>0;
+  b.textContent=has?"Zobrazit i skryté kódy":"Skrýt známé: P2584, P0101";
+  b.onclick=safe(()=>{store.set("hidden",has?[]:["P2584","P0101"]);return dtcs()});
   box.append(b);
 }
 $("fill").onclick=()=>{
   const n=id=>parseFloat($(id).value.replace(",","."))||0,l=n("fL"),price=n("fP"),k=n("fK");
   if(price)cal.price=price;
+  if(n("fB"))cal.base=n("fB");
   let msg="Uloženo.";
   if(cal.fills&&l>0&&k>50&&cal.km>50){
     const f=cal.factor*(l/k)/(cal.l/cal.km);
     if(f>.5&&f<2){cal.factor=f;msg="Skutečná spotřeba "+fmt(l/k*100)+" l/100 km, odhad upraven."}else msg="Čísla moc nesedí, odhad neměním. Zkontroluj je."
   }else if(cal.fills)msg="Uloženo. Na opravu odhadu je potřeba aspoň 50 km zaznamenaných appkou.";
-  cal.fills++;cal.l=0;cal.km=0;store.set("cal",cal);set("fillmsg",msg);
+  if(l>0){cal.fills++;cal.l=0;cal.km=0}else msg="Uloženo.";
+  store.set("cal",cal);set("fillmsg",msg);showRide();
 };
 $("exp").onclick=async()=>{
   if(!trip.length){status("Zatím není co exportovat.");return}
-  const csv="cas;otacky;rychlost;zatez;tlak_sani_kPa;voda;napeti;rail_bar;maf;vzduch\n"+trip.map(r=>r.map(x=>x??"").join(";")).join("\n");
+  const csv="cas;otacky;rychlost;zatez;tlak_sani_kPa;voda;napeti;rail_bar;sirka;delka;vyska_m;presnost_m\n"+trip.map(r=>r.map(x=>x??"").join(";")).join("\n");
   const file=new File([csv],"v50-jizda.csv",{type:"text/csv"});
   try{if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file]});
     else{await navigator.clipboard.writeText(csv);status("Záznam zkopírován do schránky.")}}
   catch(e){status("Export: "+why(e))}
 };
+// GPS: poloha, výška, nastoupáno / naklesáno
+const G={};let watch=null,prof=[],up=0,down=0,ref=null,dist=0,prev=null;
+function startGps(){
+  if(!navigator.geolocation){set("gps","GPS tu nejde");return}
+  set("gps","hledám GPS…");
+  watch=navigator.geolocation.watchPosition(onPos,e=>set("gps",e.code===1?"GPS nepovolena":"GPS bez signálu"),{enableHighAccuracy:true,maximumAge:1000});
+}
+function stopGps(){if(watch!=null)navigator.geolocation.clearWatch(watch);watch=null}
+function onPos({coords:c}){
+  G.lat=+c.latitude.toFixed(6);G.lon=+c.longitude.toFixed(6);G.acc=Math.round(c.accuracy);
+  G.alt=c.altitude==null?undefined:Math.round(c.altitude);
+  set("gps","±"+G.acc+" m");
+  if(c.accuracy>40){return}
+  if(prev){const k=Math.cos(c.latitude*Math.PI/180);dist+=Math.hypot(c.latitude-prev[0],(c.longitude-prev[1])*k)*111.32}
+  prev=[c.latitude,c.longitude];
+  if(!ride.a)ride.a=prev;ride.b=prev;
+  if(G.alt==null||(c.altitudeAccuracy!=null&&c.altitudeAccuracy>25))return;
+  // změny pod 6 m jsou šum
+  if(ref==null)ref=G.alt;else if(G.alt-ref>=6){up+=G.alt-ref;ref=G.alt}else if(ref-G.alt>=6){down+=ref-G.alt;ref=G.alt}
+  set("alt",G.alt+" m n. m.");set("climb","↑ "+Math.round(up)+" m · ↓ "+Math.round(down)+" m");
+  const end=prof[prof.length-1];
+  if(!end||dist-end[0]>.05){prof.push([dist,G.alt]);if(prof.length>1500)prof=prof.filter((_,i)=>i%2===0);draw()}
+}
+function draw(){
+  if(prof.length<2)return;
+  const a=prof.map(p=>p[1]),lo=Math.min(...a),span=Math.max(30,Math.max(...a)-lo),max=prof[prof.length-1][0]||1;
+  $("prof").firstElementChild.setAttribute("points",prof.map(p=>(p[0]/max*300).toFixed(1)+","+(68-(p[1]-lo)/span*64).toFixed(1)).join(" "));
+}
+// zrychlení z rychlosti auta: čas mezi vzorky se dopočítává
+let acc=null;
+function measure(){
+  if(!acc)return;
+  const now=performance.now()/1000,v=S.spd;
+  if(acc.t0==null){if(v===0)acc.wait=now;else if(acc.wait!=null){acc.t0=acc.wait;acc.t=acc.wait;acc.v=0}else return;if(acc.t0==null)return}
+  const dt=now-acc.t,d=acc.d+(acc.v+v)/2/3.6*dt;
+  const cross=(key,from,to,x)=>{if(acc.r[key]==null&&from<x&&to>=x)acc.r[key]=acc.t+dt*(x-from)/(to-from)-acc.t0};
+  cross("100 m",acc.d,d,100);cross("200 m",acc.d,d,200);cross("402 m",acc.d,d,402);cross("0–100 km/h",acc.v,v,100);
+  acc.t=now;acc.v=v;acc.d=d;
+  const out=Object.entries(acc.r).map(([k,t])=>k+": "+fmt(t)+" s").join(" · ");
+  set("accres",out||"Měřím… "+fmt(now-acc.t0)+" s");
+  if(acc.r["402 m"]!=null||(d>20&&v===0)){log("ZRYCHLENÍ "+out);set("accres",out||"Měření přerušeno.");acc=null;$("acc").textContent="Připravit měření (z místa)"}
+}
+$("acc").onclick=()=>{
+  if(acc){acc=null;$("acc").textContent="Připravit měření (z místa)";set("accres","Zrušeno.");return}
+  if(S.spd!==0){set("accres","Nejdřív zastav.");return}
+  acc={t0:null,wait:null,d:0,r:{}};$("acc").textContent="Zrušit měření";set("accres","Připraveno, rozjeď se.");last=0;
+};
+$("new").onclick=()=>{
+  if(!confirm("Smazat uložený záznam jízdy? Nejdřív si ho vyexportuj."))return;
+  trip=[];store.set("trip2",trip);ride=NEW();store.set("ride",ride);showRide();$("rName").value="";set("rSave","Uložit tuhle jízdu");prof=[];up=down=dist=km=0;ref=prev=null;
+  $("prof").firstElementChild.setAttribute("points","");set("climb","↑ 0 m · ↓ 0 m");set("km","0,0");
+};
+showRide();showHist();
 const safe=f=>()=>Promise.resolve(f()).catch(e=>{log("CHYBA: "+why(e));status(why(e))});
 $("con").onclick=connect;
 $("sup").onclick=safe(supported);
