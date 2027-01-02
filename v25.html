@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Volvo V50</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titillium+Web:wght@400;600;700;900&display=swap" media="print" onload="this.media='all'">
+<style>
+body{margin:0;background:#0b0d10;color:#f4f5f7;font-family:"Titillium Web",-apple-system,sans-serif}
+main{max-width:390px;margin:0 auto;padding:14px 16px 40px;display:flex;flex-direction:column;gap:12px}
+header{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #e10600;padding-bottom:6px}
+h1{margin:0;font-size:22px;font-weight:900;font-style:italic}
+#st{font-size:13px;font-weight:700;color:#aab2bd;text-align:right;max-width:210px}
+button{background:#161a20;color:#fff;border:1px solid #2b313a;border-radius:10px;padding:13px;font:700 15px inherit;font-family:inherit;width:100%}
+button.red{background:#e10600;border-color:#e10600}
+button:disabled{opacity:.4}
+#revs{display:flex;gap:4px}#revs div{flex:1;height:14px;background:#262b33}
+#dial{position:relative;width:100%;aspect-ratio:1}
+#dial svg{width:100%;height:100%}
+#dial section{position:absolute;inset:16% 0 auto;text-align:center}
+#big{font-size:96px;line-height:1.15;font-weight:900;font-style:italic;font-variant-numeric:tabular-nums}
+.box{background:#161a20;border-radius:10px;padding:10px 14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.g .box{text-align:center;padding:8px}
+small{display:block;font-size:12px;color:#aab2bd}
+.g b{font-size:30px;font-weight:900;font-variant-numeric:tabular-nums}
+.bar{height:10px;background:#262b33;margin-top:4px}.bar div{height:10px;width:0;background:#e10600}
+details{background:#161a20;border-radius:10px;padding:10px 14px}summary{font-weight:700}
+details button{margin-top:8px;background:#222730}
+input{width:100%;box-sizing:border-box;background:#0b0d10;color:#fff;border:1px solid #2b313a;border-radius:8px;padding:10px;font-size:16px;margin-top:3px}
+label{display:block;font-size:13px;color:#aab2bd;margin-top:8px}
+pre{font-size:11px;white-space:pre-wrap;word-break:break-all;max-height:200px;overflow:auto}
+#modes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:8px 0}
+#modes button{margin:0;padding:10px 0;font-weight:700}
+#m0[aria-pressed=true]{background:#00d2ff;color:#0b0d10}#m1[aria-pressed=true]{background:#3ddc84;color:#0b0d10}#m2[aria-pressed=true]{background:#e10600;color:#fff}
+#eco,#sport{display:none;border-radius:14px;padding:14px;margin:8px 0;text-align:center}
+#eco{border:2px solid #3ddc84;background:#0f1a14}#sport{border:2px solid #e10600;background:#1a0f10}
+body.eco #eco,body.sport #sport{display:block}body.sport #dial{display:none}
+.huge{font-size:84px;font-weight:900;font-style:italic;line-height:1}
+.bar{height:8px;background:#262b33;border-radius:4px;margin:3px 0 8px}.bar i{display:block;height:100%;width:0;border-radius:4px;background:#3ddc84}
+.sub{display:flex;justify-content:space-between;font-size:14px}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:10px}.g3 b{display:block;font-size:26px}
+#dial{aspect-ratio:auto;text-align:center}#dial svg{display:none}#dial section{position:static}
+#am{display:flex;gap:16px;background:#161a20;border-radius:14px;padding:14px;text-align:center}
+#meter{position:relative;width:90px;height:270px;background:#0b0d10;border-radius:12px;overflow:hidden;flex:none}
+#meter span{position:absolute;left:0;right:0;font-size:10px;color:#aab2bd}
+#zero{position:absolute;left:0;right:0;top:50%;height:2px;background:#fff}#mfill{position:absolute;left:14px;right:14px;bottom:50%;height:0}
+#am .side{flex:1;display:flex;flex-direction:column;justify-content:center;gap:6px}
+#spd{font-size:64px;font-weight:900;font-style:italic;line-height:1}#aw{font-weight:900;font-size:18px}#akw{font-size:42px;font-weight:900;line-height:1}
+#warn{color:#fff;background:#e10600;border-radius:10px;padding:8px;font-weight:700;text-align:center}#warn:empty{display:none}
+</style>
+</head>
+<body>
+<main>
+<header><h1>VOLVO V50 <small style="display:inline">v25</small></h1><span id="st">○ NEPŘIPOJENO</span></header>
+<button id="con" class="red">Připojit adaptér</button>
+<div id="modes"><button id="m0">ZÁKLAD</button><button id="m1">ECO</button><button id="m2">SPORT</button></div>
+<div id="eco"><div style="color:#3ddc84;font-weight:700">ECO SKÓRE</div><div class="huge" id="eS">–</div><div id="eTip" style="margin:6px 0 10px;font-size:15px">Hodnotím po prvním kilometru.</div>
+<div style="text-align:left">
+<div class="sub"><span>Ušetřeno dobíháním</span><b id="eSave" style="color:#3ddc84">–</b></div>
+<div class="sub"><span>Šlo ušetřit ještě</span><b id="eLost" style="color:#ffd60a">–</b></div>
+<div id="eDet" style="font-size:13px;opacity:.7;margin-bottom:10px"></div>
+<div id="eNow" style="font-weight:700;margin-bottom:4px">–</div>
+<div style="font-size:13px;opacity:.7">l/100 km tahle jízda (obvykle):</div><div id="eRoads" style="font-size:13px;margin-bottom:10px"></div>
+<div class="sub"><span>Brzdění</span><span id="e0t">–</span></div><div class="bar"><i id="e0"></i></div>
+<div class="sub"><span>Rozjezdy a zrychlování</span><span id="e1t">–</span></div><div class="bar"><i id="e1"></i></div>
+<div class="sub"><span>Otáčky</span><span id="e2t">–</span></div><div class="bar"><i id="e2"></i></div>
+<div class="sub"><span>Dobíhání (kvalt i neutrál)</span><span id="e3t">–</span></div><div class="bar"><i id="e3"></i></div>
+</div></div>
+<div id="sport"><div style="color:#ff4d48;font-weight:700">VÝKON · ODHAD</div><div class="huge" id="pK">0</div><div>kW · <span id="pN">0</span> Nm</div>
+<div class="bar" style="margin-top:10px"><i id="pB" style="background:#e10600"></i></div>
+<div class="g3"><div>MAX kW<b id="xK">0</b></div><div>MAX Nm<b id="xN">0</b></div><div>MAX bar<b id="xB">0,00</b></div></div>
+<div style="margin-top:10px">Využitý výkon: <strong id="pS">0 %</strong> ze 120 kW</div>
+<div id="pW" style="font-size:14px;color:#ffd60a;margin-top:6px"></div></div>
+<div id="dial">
+<svg viewBox="0 0 350 350" fill="none" aria-hidden="true">
+<path d="M 20 163 A 155 155 0 0 1 330 163" stroke="#262b33" stroke-width="22"/><path id="aL" d="M 20 163 A 155 155 0 0 1 330 163" stroke="#b14cff" stroke-width="22" pathLength="100" stroke-dasharray="0 100"/>
+<path d="M 20 187 A 155 155 0 0 0 330 187" stroke="#262b33" stroke-width="22"/><path id="aC" d="M 20 187 A 155 155 0 0 0 330 187" stroke="#00d2ff" stroke-width="22" pathLength="100" stroke-dasharray="0 100"/>
+</svg>
+<section>
+<div style="font-size:14px;font-weight:700;color:#c98bff">OD ZAČÁTKU CESTY <span id="long">–</span></div>
+<div id="big">–</div>
+<div id="unit" style="font-size:18px;color:#aab2bd">l / 100 km</div>
+<div style="font-size:14px;font-weight:700;color:#00d2ff;margin-top:6px">AKTUÁLNÍ · ODHAD</div>
+</section>
+</div>
+<div id="off" style="text-align:center;font-size:11px;color:#6b7280"></div><div id="warn"></div><div id="gapmsg" style="text-align:center;font-size:13px;color:#ffd60a"></div>
+<div id="am"><div id="meter"><span style="top:4px">ZRYCHLENÍ</span><span style="bottom:4px">BRZDĚNÍ</span><div id="zero"></div><div id="mfill"></div></div>
+<div class="side"><div><span id="spd">–</span> <small style="display:inline">km/h</small></div><div id="aw">–</div>
+<div><span id="akw">0</span> <small style="display:inline">kW</small></div><div id="ams" style="color:#aab2bd">0,0 m/s²</div>
+<div style="color:#aab2bd;font-size:13px">max za jízdu<br>▲ <span id="aup">0,0</span> &nbsp; ▼ <span id="adn">0,0</span></div></div></div>
+<div class="g">
+<div class="box"><small>KVALT (odhad)</small><b id="gear" style="color:#ffd60a">–</b></div>
+<div class="box"><small>VODA °C</small><b id="cool">–</b></div>
+<div class="box"><small>JÍZDA km</small><b id="km">0.0</b></div>
+<div class="box"><small id="tcl">CENA za jízdu</small><b id="tc">–</b></div>
+<div class="box"><small>10 km l/100</small><b id="short">–</b></div>
+<div class="box"><small>ÚSPORA Kč</small><b id="ts">–</b></div>
+</div>
+<details><summary>Motor (otáčky, zátěž, turbo, rail, napětí)</summary>
+<div id="revs" style="margin:10px 0" aria-label="Otáčky"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
+<div><div class="row" style="font-size:14px"><span>ZÁTĚŽ MOTORU</span><strong id="load">–</strong></div><div class="bar"><div id="loadbar" style="height:8px;width:0;background:#e10600"></div></div></div>
+<div class="g">
+<div class="box"><small>OT/MIN</small><b id="rpm">–</b></div>
+<div class="box"><small>TURBO bar</small><b id="boost">–</b></div>
+<div class="box"><small>RAIL bar</small><b id="rail">–</b></div>
+<div class="box"><small>BATERIE V</small><b id="volt">–</b></div>
+</div></details>
+<div class="box"><div class="row"><strong>Tahle jízda</strong><span id="rT" style="color:#aab2bd">0 min · 0,0 km</span></div>
+<div class="row"><span>Spotřeba</span><span id="rL">–</span></div>
+<div class="row"><span>Cena cesty</span><span id="rC">–</span></div>
+<div class="row"><span id="rAn">Amortizace</span><span id="rA">–</span></div>
+<div class="row"><strong>Celkem</strong><strong id="rSum">–</strong></div>
+<div class="row"><span id="rSn">Úspora proti normě</span><span id="rS">–</span></div>
+<div class="row"><span>Na neutrál</span><span id="rN">0,0 km · 0:00</span></div>
+<div class="row"><span>Spáleno na neutrál</span><span id="rNl">0,00 l</span></div>
+<div class="row" style="color:#c98bff"><span>Od tankování</span><span id="tank">–</span></div></div>
+<details><summary>Trasy a porovnání</summary>
+<p><input id="rName" placeholder="Název, např. Praha → Jihlava" style="width:100%;font-size:16px;padding:8px"></p>
+<button id="rSave">Uložit tuhle jízdu</button>
+<div id="rHist" style="font-size:14px"></div></details>
+<div class="box"><div class="row"><span style="color:#aab2bd">Výškový profil</span><strong id="gps">GPS čeká na připojení</strong></div>
+<svg id="prof" viewBox="0 0 300 70" preserveAspectRatio="none" style="width:100%;height:70px;margin-top:6px" aria-label="Výškový profil"><polyline fill="none" stroke="#00d2ff" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+<div class="row" style="font-size:13px;color:#aab2bd"><span id="alt">– m n. m.</span><span id="climb">↑ 0 m · ↓ 0 m</span></div></div>
+<details><summary>Zrychlení (jen na uzavřené trati)</summary>
+<button id="acc" disabled>Připravit měření (z místa)</button>
+<p id="accres" style="font-size:15px">Zastav, klepni na Připravit a rozjeď se. Během jízdy na telefon nesahej.</p>
+</details>
+<button id="exp">Export záznamu jízdy</button>
+<button id="new">Nová jízda (tuhle uloží)</button>
+<details><summary>Tankování (do plné)</summary>
+<label>Natankováno litrů<input id="fL" inputmode="decimal"></label>
+<label>Cena za litr (Kč)<input id="fP" inputmode="decimal"></label>
+<label>Ujeto km od minulé plné<input id="fK" inputmode="decimal"></label>
+<p>Norma pro srovnání (l/100 km; tovární kombinovaná je 5,7, běžný provoz ber 6,5)<br><input id="fB" inputmode="decimal" placeholder="6,5" style="font-size:16px;padding:8px"></p>
+<p style="margin-bottom:0"><strong>Amortizace</strong> <span id="amv"></span></p>
+<label>Výměna oleje a filtrů (Kč)<input id="wOil" inputmode="decimal"></label>
+<label>Interval oleje (km)<input id="wOilKm" inputmode="numeric"></label>
+<label>Sada pneu (Kč)<input id="wTy" inputmode="decimal"></label>
+<label>Životnost pneu (km)<input id="wTyKm" inputmode="numeric"></label>
+<label>Opravy za rok (Kč)<input id="wRep" inputmode="numeric"></label>
+<label>Nájezd za rok (km)<input id="wYear" inputmode="numeric"></label>
+<button id="fill">Uložit tankování</button>
+<p id="fillmsg" style="font-size:13px;color:#aab2bd">Po druhém tankování do plné se odhad spotřeby opraví podle skutečnosti.</p>
+</details>
+<details><summary>Servis</summary>
+<button id="dtc" disabled>Načíst chybové kódy (nemaže)</button>
+<div id="codes" style="margin-top:8px;font-size:14px"></div>
+<button id="sup" disabled>Co auto umí posílat</button>
+<button id="cp">Zkopírovat záznam komunikace</button>
+<pre id="log"></pre>
+</details>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+let session=0,retrying=false,lock=null,dev,rx,tx,buf="",done=null,chain=Promise.resolve(),running=false,logs=[];
+const U=x=>`0000${x}-0000-1000-8000-00805f9b34fb`;
+const why=e=>(e&&(e.message||e.name))||(typeof e==="string"?e:JSON.stringify(e))||"neznámá chyba";
+let step="";
+function log(s){logs.push(s);if(logs.length>600)logs.shift();$("log").textContent=logs.slice(-40).join("\n");$("log").scrollTop=1e6}
+const status=s=>$("st").textContent=s;
+const at=s=>{step=s;log("KROK: "+s);status(s+"…")};
+
+function onData(e){
+  buf+=new TextDecoder().decode(e.target.value);
+  if(buf.includes(">")&&done){const r=buf.replace(/>/g,"").trim();buf="";done(r);done=null}
+}
+// jeden příkaz v jednu chvíli
+function cmd(c,ms=4000,quiet=false){
+  const run=async()=>{
+    buf="";
+    const p=new Promise((res,rej)=>{const t=setTimeout(()=>{done=null;rej(new Error("bez odpovědi: "+c))},ms);done=r=>{clearTimeout(t);res(r)}});
+    p.catch(()=>{});
+    const data=new TextEncoder().encode(c+"\r");
+    if(tx.properties.writeWithoutResponse&&tx.writeValueWithoutResponse)await tx.writeValueWithoutResponse(data);else await tx.writeValue(data);
+    const r=await p;
+    if(!quiet)log(c+" → "+r.replace(/[\r\n]+/g," | "));
+    return r;
+  };
+  const out=chain.then(run);chain=out.catch(()=>{});return out;
+}
+// odpověď na řádky čistých hex bajtů, vícedílné zprávy spojí
+function frames(r){
+  const lines=r.split(/[\r\n]+/).map(l=>l.replace(/\s/g,"")).filter(Boolean);
+  if(lines.some(l=>/^[0-9A-F]:/i.test(l)))return [lines.filter(l=>/^[0-9A-F]:/i.test(l)).map(l=>l.slice(2)).join("")];
+  return lines.filter(l=>/^([0-9A-F]{2})+$/i.test(l));
+}
+const bytes=h=>(h.match(/../g)||[]).map(x=>parseInt(x,16));
+function payload(r,head){
+  const f=frames(r).find(l=>l.startsWith(head));
+  return f?bytes(f.slice(head.length)):null;
+}
+
+async function supported(){
+  const found=[];
+  for(let base=0;base<=0x60;base+=0x20){
+    const p=base.toString(16).padStart(2,"0").toUpperCase();
+    const d=payload(await cmd("01"+p),"41"+p);
+    if(!d||d.length<4)break;
+    for(let i=0;i<32;i++)if(d[i>>3]&(128>>(i&7)))found.push((base+i+1).toString(16).padStart(2,"0").toUpperCase());
+    if(!(d[3]&1))break;
+  }
+  log("PODPOROVANÉ PID: "+found.join(" "));
+  status("Auto hlásí "+found.length+" údajů. Zkopíruj záznam a pošli mi ho.");
+}
+const code=(a,b)=>"PCBU"[a>>6]+((a>>4)&3)+(a&15).toString(16).toUpperCase()+b.toString(16).padStart(2,"0").toUpperCase();
+
+const store={get(k,d){try{return JSON.parse(localStorage.getItem("v50."+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem("v50."+k,JSON.stringify(v))}catch(e){}}};
+const cal=store.get("cal",{factor:1,price:0,l:0,km:0,fills:0});
+let trip=store.get("trip2",[]),recent=[],last=0,km=0,warned=false;
+const S={};
+let baro=store.get("baro",97); // tlak okolí, měří se při stojícím motoru
+const NEW=()=>({id:0,km:0,l:0,t:0,nKm:0,nT:0,nL:0,a:null,b:null,au:0,ad:0,mv:0,hr:0,co:0,hb:0,ha:0,xk:0,xn:0,xb:0,sv:0,wb:0,wr:0,wi:0,nb:0,dg:0,dz:0,rk0:0,rk1:0,rk2:0,rl0:0,rl1:0,rl2:0});
+let ride=Object.assign(NEW(),store.get("ride",{}));
+const fmt=(x,n=1)=>x.toFixed(n).replace(".",",");
+const set=(id,v)=>$(id).textContent=v;
+
+// ODHAD: výkon ze zátěže a otáček, křivka momentu sériového 2.0D; koriguje se tankováním
+function fuelRate(rpm,load,spd){
+  if(!rpm)return 0;
+  if(spd>20&&rpm>1200&&load<3)return 0;
+  // volnoběh (stání i neutrál): křivka momentu by ho nadsadila zhruba dvojnásobně
+  if(rpm<1000&&load<60&&(spd<5||rpm<950))return (0.35+load*0.012)*rpm/900*cal.factor;
+  const T=rpm<1000?180:rpm<2000?180+(rpm-1000)*.14:rpm<2750?320:Math.max(200,320-(rpm-2750)*.08);
+  const kw=load/100*T*rpm*Math.PI/30/1000;
+  return (kw*210/835+0.5*rpm/800)*cal.factor;
+}
+// otáčky na 1 km/h pro 1.–6. stupeň (změřeno z jízd), apka je dál sama dolaďuje
+const K0=[115,66,44,30,22.3,17.8];
+let K=store.get("gk",K0.slice()),prevK=0,road=0,vavg=null;
+const ROADS=["Město","Okreska","Dálnice"];
+let learn=store.get("learn",[[0,0],[0,0],[0,0]]),saveT=0;
+// kdy otáčky vadí: šlo by o stupeň výš, nebo se motor dusí pod plynem
+function rpmFault(rpm,spd,load){
+  const g=gear(rpm,spd);if(g==="N"||load<3)return null; // brzdění motorem neteče nafta, netrestat
+  if(g>=2&&rpm<1350&&load>60)return "low";
+  const min=load<40?1700:1900; // rezerva, ať rada nikdy nevede k dušení motoru
+  if(rpm>3000||(grade()<=.03&&g<6&&load<60&&rpm*K[g]/K[g-1]>=min+50))return "high"; // do kopce nižší kvalt nevadí
+  return null;
+}
+function gear(rpm,spd){
+  if(spd<5||rpm<950)return "N";
+  const r=rpm/spd;
+  let g=0;for(let i=1;i<6;i++)if(Math.abs(Math.log(r/K[i]))<Math.abs(Math.log(r/K[g])))g=i;
+  return g+1;
+}
+// sklon z GPS na posledních cca 200 m; dist v km, alt v m
+let hp=[],slope=0,slopeT=-1e9;
+function addAlt(d,alt){
+  if(hp.length&&d<hp[hp.length-1][0])hp=[];
+  hp.push([d,alt]);while(hp.length>2&&d-hp[1][0]>=.2)hp.shift();
+  const run=(d-hp[0][0])*1000;
+  slope=run>=150?Math.max(-.15,Math.min(.15,(alt-hp[0][1])/run)):0;slopeT=performance.now();
+}
+const grade=()=>performance.now()-slopeT<5000?slope:0;
+function render(){
+  const {rpm,spd,load}=S;
+  if(rpm!=null){set("rpm",rpm);[...$("revs").children].forEach((e,i)=>e.style.background=i<Math.round(rpm/450)?(i<6?"#3ddc84":i<8?"#ffd60a":"#e10600"):"#262b33")}
+  if(spd!=null)set("spd",spd);
+  if(load!=null){set("load",load+" %");$("loadbar").style.width=load+"%"}
+  if(rpm!=null&&spd!=null)set("gear",gear(rpm,spd));
+  if(rpm==null||spd==null||load==null)return;
+  const now=Date.now();if(last&&now-last>5000){vref=null;glide=null}
+  const dt=last?Math.min((now-last)/1000,3):0;last=now;
+  const lh=fuelRate(rpm,load,spd),dl=lh*dt/3600,dk=spd*dt/3600;
+  km+=dk;cal.l+=dl;cal.km+=dk;
+  recent.push([dl,dk]);let sk=recent.reduce((a,x)=>a+x[1],0);
+  while(sk>10&&recent.length>1)sk-=recent.shift()[1];
+  const sl=recent.reduce((a,x)=>a+x[0],0);
+  const moving=spd>=5,cur=moving?lh/spd*100:lh;
+  set("big",fmt(Math.min(cur,99)));set("unit",moving?"l / 100 km":"l / h (stojíš)");
+  $("aC").setAttribute("stroke-dasharray",Math.min(100,cur/(moving?15:5)*100)+" 100");
+  const lg=cal.km>1?cal.l/cal.km*100:null;
+  set("tank",lg==null?"–":fmt(lg)+" l/100 · "+fmt(cal.km)+" km");
+  $("aL").setAttribute("stroke-dasharray",Math.min(100,(lg||0)/15*100)+" 100");
+  set("short",sk>.3?fmt(sl/sk*100):"–");
+  
+  set("km",fmt(km));
+  if(dt){ride.id=ride.id||now;ride.km+=dk;ride.l+=dl;ride.t+=dt;
+    if(spd>10&&gear(rpm,spd)==="N"){ride.nKm+=dk;ride.nT+=dt;ride.nL+=dl}}
+  showRide();score(dt);
+}
+let vref=null,event=0,stopT=0,glide=null;
+function score(dt){
+  const {rpm,spd,load,map}=S,r=ride,now=performance.now()/1000;
+  if(dt&&spd>5){r.mv+=dt;if(rpmFault(rpm,spd,load))r.hr+=dt;if(spd>30&&rpm>1100&&load<3)r.co+=dt}
+  // odhad úspory: dobíhání šetří volnoběžný tok; ztráty: brzdy, otáčky nad 2200 (cca 10 %), stání nad 30 s
+  if(dt&&rpm){const idle=0.5*840/800*cal.factor*dt/3600;
+    if(spd>30&&rpm>1100&&load<3)r.sv+=idle;
+    if(rpmFault(rpm,spd,load)==="high")r.wr+=0.1*fuelRate(rpm,load,spd)*dt/3600;
+    // typ silnice podle klouzavého průměru rychlosti (cca 90 s)
+    if(spd>5){vavg=vavg==null?spd:vavg+(spd-vavg)*Math.min(1,dt/90);road=vavg>100?2:vavg>55?1:0}
+    const dk=spd*dt/3600,dl=fuelRate(rpm,load,spd)*dt/3600;
+    r["rk"+road]+=dk;r["rl"+road]+=dl;learn[road][0]+=dk;learn[road][1]+=dl;
+    saveT+=dt;if(saveT>10){saveT=0;store.set("learn",learn);store.set("gk",K)}
+    // učení převodů: jen ustálená jízda se zařazeným kvaltem
+    const k=spd>15&&load>10&&rpm>=1100?rpm/spd:0;
+    if(k&&prevK&&Math.abs(k/prevK-1)<.02){const g=gear(rpm,spd);
+      if(g!=="N"&&g>1&&Math.abs(k/K[g-1]-1)<.08)K[g-1]=Math.min(K0[g-1]*1.1,Math.max(K0[g-1]*.9,K[g-1]*.98+k*.02))}
+    prevK=k;
+    if(spd<1){stopT+=dt;if(stopT>30)r.wi+=idle}else stopT=0}
+  const sl=grade();
+  // dojezd = úsek bez plynu (s kvaltem i na neutrál); brzdění na konci před semaforem či kruháčem nevadí
+  if(dt){const n=spd>10&&gear(rpm,spd)==="N"&&load<30,free=spd>10&&(n||load<3);
+    if(free){if(!glide)glide={v:spd,t:now,hb:r.hb,nd:0,br:false};glide.last=now;if(n&&sl<-.03)glide.nd+=dt}
+    if(glide&&(spd<=10||now-glide.last>2)){
+      const sec=(spd<=10?now:glide.last)-glide.t,slow=spd<=35;
+      // pozvolný dojezd až k pomalé jízdě bez prudkého brzdění = bod navíc
+      if(slow&&sec>=6&&glide.v-spd>=15&&(glide.v-spd)/3.6/sec<1.5&&r.hb===glide.hb)r.dz++;
+      // neutrál z kopce ubírá jen když se na něm brzdilo, aby auto neujíždělo
+      if(!slow&&glide.br)r.nb+=glide.nd;
+      glide=null}}
+  // z kopce: bonus za brzdění motorem, podle strmosti
+  if(dt&&spd>20&&sl<-.02&&load<3&&gear(rpm,spd)!=="N")r.dg+=dt*Math.min(1,-sl/.08);
+  // prudké brzdění / zrychlení z rychlosti auta, jedna událost nejvýš jednou za 4 s
+  if(!vref||now-vref.t>4)vref={t:now,v:spd};
+  else if(now-vref.t>=1){const sec=now-vref.t,a=(spd-vref.v)/3.6/sec,vm=(spd+vref.v)/7.2;vref={t:now,v:spd};
+    if(a<-1&&glide&&sl<-.03)glide.br=true;
+    if(a<-1&&sl>-.03)r.wb+=1550*(-a-.7)*vm*sec/10.8e6; // energie spálená v brzdách přepočtená na naftu
+    if(now-event>4){if(a<(sl<-.03?-3.5:-2)){r.hb++;event=now}else if(a>(sl>.03?2:1.5)){r.ha++;event=now}}}
+  const T=!rpm?0:rpm<1000?180:rpm<2000?180+(rpm-1000)*.14:rpm<2750?320:Math.max(200,320-(rpm-2750)*.08);
+  const nm=Math.round(load/100*T*1.2),kw=Math.round(nm*rpm*Math.PI/30/1000),bar=Math.max(0,((map||baro)-baro)/100);
+  r.xk=Math.max(r.xk,kw);r.xn=Math.max(r.xn,nm);r.xb=Math.max(r.xb,bar);
+  set("pK",kw);set("pN",nm);$("pB").style.width=Math.min(100,kw/1.2)+"%";
+  set("xK",r.xk);set("xN",r.xn);set("xB",fmt(r.xb,2));set("pS",Math.min(100,Math.round(r.xk/1.2))+" %");
+  set("pW",S.cool!=null&&S.cool<70?"Motor je studený ("+S.cool+" °C), ještě ho neždímej.":"");
+  showEco();
+}
+function eco(r){
+  if(r.km<1||!r.mv)return null;
+  const per=Math.max(r.km,5)/10,clip=x=>Math.max(0,Math.min(100,Math.round(x)));
+  const parts=[clip(100-r.hb/per*30),clip(100-r.ha/per*30),clip(100-r.hr/r.mv*300),clip(40+(r.co+Math.max(0,r.nT-r.nb))/r.mv*400-r.nb/r.mv*300)];
+  return {parts,total:Math.min(95,Math.round(Math.min(5,(r.dg||0)/10)+Math.min(5,r.dz||0))+Math.round(.95*(.35*parts[0]+.25*parts[1]+.15*parts[2]+.25*parts[3])))}; // strop 95: žádná jízda není úplně eko;
+}
+const TIPS=["Brzdi dřív a plynuleji.","Zrychluj jemněji.","Řaď včas a motor pod plynem nedus.","Víc dobíhej bez plynu, ať nemusíš brzdit."];
+function showEco(){
+  const e=eco(ride),r=ride,lost=r.wb+r.wr+r.wi;
+  const money=l=>fmt(l,2)+" l"+(cal.price?" · "+Math.round(l*cal.price)+" Kč":"");
+  set("eSave",money(r.sv));set("eLost",money(lost));
+  set("eDet","brzdy "+fmt(r.wb,2)+" l · otáčky "+fmt(r.wr,2)+" l · stání "+fmt(r.wi,2)+" l");
+  set("eS",e?e.total:"–");
+  for(let i=0;i<4;i++){set("e"+i+"t",e?e.parts[i]+" / 100":"–");$("e"+i).style.width=(e?e.parts[i]:0)+"%";$("e"+i).style.background=!e||e.parts[i]>=80?"#3ddc84":e.parts[i]>=50?"#ffd60a":"#e10600"}
+  const g=S.rpm!=null?gear(S.rpm,S.spd):"N",f=g==="N"?null:rpmFault(S.rpm,S.spd,S.load);
+  set("eNow",ROADS[road]+" · "+(g==="N"?"neutrál":g+". kvalt")+(f==="high"?" · zařaď "+(g<6?g+1:"niž plyn"):f==="low"?" · podřaď":g==="N"?"":" · otáčky OK")+" · sklon "+Math.round(grade()*100)+" % · bonus z kopce +"+Math.round(Math.min(5,r.dg/10))+" · za dojezdy +"+Math.min(5,r.dz));
+  const av=(k,l)=>k>.5?fmt(l/k*100):"–";
+  set("eRoads",ROADS.map((n,i)=>n+" "+av(r["rk"+i],r["rl"+i])+" (obvykle "+av(...learn[i])+")").join(" · "));
+  const drop=e&&e.parts.map((x,i)=>(100-x)*[.35,.25,.15,.25][i]);
+  set("eTip",!e?"Hodnotím po prvním kilometru.":Math.max(...drop)<=3?"Jedeš úsporně.":TIPS[drop.indexOf(Math.max(...drop))]);
+}
+let mode=store.get("mode",0);
+function setMode(m){mode=m;store.set("mode",m);document.body.className=["","eco","sport"][m];[0,1,2].forEach(i=>$("m"+i).setAttribute("aria-pressed",i===m))}
+[0,1,2].forEach(i=>$("m"+i).onclick=()=>setMode(i));setMode(mode);
+const clock=s=>{s=Math.round(s);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+const base=()=>cal.base||6.5;
+const W={wOil:1500,wOilKm:10000,wTy:6500,wTyKm:40000,wRep:10000,wYear:20000};
+const wear=()=>({...W,...cal.w});
+const am=()=>{const w=wear();return w.wOil/w.wOilKm+w.wTy/w.wTyKm+w.wRep/w.wYear};
+function showWear(){const w=wear();for(const k in W)$(k).value=w[k];set("amv",fmt(am(),2)+" Kč/km")}
+function showRide(){
+  set("long",ride.km>.3?fmt(ride.l/ride.km*100):"–");
+  set("tank",cal.km>1?fmt(cal.l/cal.km*100)+" l/100 · "+fmt(cal.km)+" km":"–");
+  const r=ride,save=base()*r.km/100-r.l,ok=cal.price&&r.km>.5;
+  const worn=r.km*am(),total=ok?Math.round(r.l*cal.price+worn):null;
+  set("tc",ok?total+" Kč":"–");set("tcl","CELKEM za "+fmt(r.km)+" km");
+  set("rAn","Amortizace ("+fmt(am(),2)+" Kč/km)");set("rA",Math.round(worn)+" Kč");set("rSum",ok?total+" Kč":"zadej cenu nafty");set("ts",ok?Math.round(save*cal.price):"–");$("ts").style.color=save<0?"#e10600":"#3ddc84";
+  set("rT",Math.round(r.t/60)+" min · "+fmt(r.km)+" km");
+  set("rL",r.km>.5?fmt(r.l,2)+" l · "+fmt(r.l/r.km*100)+" l/100":"–");
+  set("rC",cal.price?Math.round(r.l*cal.price)+" Kč":"zadej cenu v Tankování");
+  set("rSn",(save<0?"Navíc":"Úspora")+" proti "+fmt(base())+" l/100");
+  set("rS",r.km>.5?fmt(Math.abs(save),2)+" l"+(cal.price?" · "+Math.round(Math.abs(save)*cal.price)+" Kč":""):"–");
+  $("rS").style.color=save<0?"#e10600":"#3ddc84";
+  set("rN",fmt(r.nKm)+" km · "+clock(r.nT));set("rNl",fmt(r.nL,2)+" l");
+}
+// trasy: stejný směr = stejný název, nebo start i cíl do 3 km
+const far=(a,b)=>a&&b?Math.hypot(a[0]-b[0],(a[1]-b[1])*Math.cos(a[0]*Math.PI/180))*111.32:1e9;
+const same=(x,y)=>(x.name&&x.name.toLowerCase()===y.name.toLowerCase())||(far(x.a,y.a)<3&&far(x.b,y.b)<3);
+function showHist(){
+  const h=store.get("hist",[]),box=$("rHist");box.textContent="";
+  const line=(t,b)=>{const e=document.createElement("p");e.textContent=t;if(b)e.style.fontWeight="700";box.append(e)};
+  if(!h.length){line("Zatím žádná uložená jízda.");return}
+  const groups=[];
+  for(const x of h){const g=groups.find(g=>g.some(y=>same(x,y)));if(g)g.push(x);else groups.push([x])}
+  for(const g of groups){
+    line((g.find(x=>x.name)?.name||"Trasa bez názvu")+" ("+g.length+"×)",true);
+    const best=Math.min(...g.map(x=>x.l/x.km*100)),fast=Math.min(...g.map(x=>x.t));
+    for(const x of g.slice(-6).reverse()){
+      const c=x.l/x.km*100;
+      line(new Date(x.id).toLocaleDateString("cs-CZ")+" · "+Math.round(x.t/60)+" min"+(g.length>1&&x.t===fast?" ⚡":"")+" · "+fmt(x.km)+" km · "+fmt(c)+" l/100"+(g.length>1&&c===best?" ★":"")+(x.price?" · "+Math.round(x.l*x.price)+" Kč, s amortizací "+Math.round(x.l*x.price+x.km*(x.am??am()))+" Kč":"")+" · neutrál "+fmt(x.nKm)+" km"+(eco({...NEW(),...x})&&x.mv?" · eco "+eco(x).total:""));
+    }
+  }
+}
+function saveRide(){
+  if(ride.km<1)return false;
+  const h=store.get("hist",[]).filter(x=>x.id!==ride.id),old=store.get("hist",[]).find(x=>x.id===ride.id);
+  h.push({...ride,name:$("rName").value.trim()||old?.name||"",price:cal.price,am:am()});
+  store.set("hist",h);showHist();return true;
+}
+$("rSave").onclick=()=>set("rSave",saveRide()?"Uloženo ✓":"Jízda je moc krátká na uložení");
+let lastRec=0;
+function persist(){store.set("trip2",trip);store.set("cal",cal);store.set("ride",ride);store.set("path",{prof,up,down,dist,ref,km,prev})}
+function record(){
+  const now=Date.now();if(now-lastRec<1000||S.rpm==null)return;lastRec=now;
+  trip.push([new Date(now).toISOString(),S.rpm,S.spd,S.load,S.map,S.cool,S.volt,S.rail,G.lat,G.lon,G.alt,G.acc]);
+  if(trip.length>20000)trip.shift();
+  if(trip.length%15===0)persist()
+}
+const POLL={
+  "010C":d=>S.rpm=Math.round((d[0]*256+d[1])/4),
+  "010D":d=>S.spd=d[0],
+  "0104":d=>S.load=Math.round(d[0]*100/255),
+  "010B":d=>{S.map=d[0];if(S.rpm===0&&d[0]>=80&&d[0]<=106&&d[0]!==baro){baro=d[0];store.set("baro",baro);log("Tlak okolí "+baro+" kPa")}set("boost",fmt(Math.max(0,(d[0]-baro)/100),2))},
+  "0105":d=>{S.cool=d[0]-40;set("cool",S.cool);$("cool").style.color=S.cool>=105?"#e10600":"";if(S.cool>=105&&!warned){warned=true;try{speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance("Pozor, vysoká teplota chladicí kapaliny"),{lang:"cs-CZ"}))}catch(e){}}if(S.cool<100)warned=false},
+  "0123":d=>{S.rail=Math.round((d[0]*256+d[1])/10);set("rail",S.rail)}
+};
+const SLOW=["010B","0105","ATRV","0123"];
+async function read(p){
+  try{
+    const r=await cmd(p,2500,true);
+    if(p==="ATRV"){const m=r.match(/[\d.]+(?=V)/i);if(m){S.volt=+m[0];set("volt",fmt(S.volt));$("volt").style.color=S.volt<12?"#e10600":""}return true}
+    const d=payload(r,"41"+p.slice(2));
+    if(d&&d.length)POLL[p](d);else if(!read.seen[p]){read.seen[p]=1;log(p+" neplatná odpověď: "+r)}
+    return true;
+  }catch(e){log(why(e));return false}
+}
+read.seen={};
+async function loop(){
+  let i=0,fails=0;const me=++session;
+  while(running&&me===session){
+    for(const p of (acc?["010D"]:["010C","010D","0104","010D",...(mode===2?["010B"]:[]),SLOW[i++%SLOW.length]])){
+      if(!running||me!==session)return;
+      if(await read(p)){fails=0;if(p==="010D"){measure();gmeter()}}else{fails++;await new Promise(r=>setTimeout(r,400))}
+    }
+    set("warn",S.volt<12?"Nízké napětí "+fmt(S.volt)+" V":S.cool>=105?"Vysoká teplota vody "+S.cool+" °C":"");
+    if(fails>=4){status("● ADAPTÉR NEODPOVÍDÁ");last=0}else{status("● ADAPTÉR PŘIPOJEN");render();record()}
+  }
+}
+function disconnected(){
+  const was=running;stopGps();acc=null;$("acc").disabled=true;running=false;last=0;persist();$("sup").disabled=$("dtc").disabled=true;
+  if(retrying)return;
+  if(was)reconnect();else{$("con").disabled=false;$("con").hidden=false;status("○ ODPOJENO")}
+}
+async function keepAwake(){try{lock=await navigator.wakeLock.request("screen")}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")persist();else if(running)keepAwake()});
+addEventListener("pagehide",persist);
+async function setup(){
+  at("připojení");
+  const s=await (await dev.gatt.connect()).getPrimaryService(U("fff0"));
+  rx=await s.getCharacteristic(U("fff1"));tx=await s.getCharacteristic(U("fff2"));
+  rx.removeEventListener?.("characteristicvaluechanged",onData);
+  rx.addEventListener("characteristicvaluechanged",onData);
+  await rx.startNotifications();
+  at("nastavení adaptéru");
+  try{await cmd("ATZ",4000)}catch(e){tx=rx;log("zkouším zápis přes FFF1")}
+  for(const c of ["ATZ","ATE0","ATL0","ATS0","ATH0","ATSP0"])await cmd(c,6000);
+  at("hledání řídicí jednotky");
+  if(!payload(await cmd("0100",15000),"4100"))throw new Error("auto neodpovídá, zkontroluj zapalování");
+  $("sup").disabled=$("dtc").disabled=false;$("con").hidden=true;$("con").disabled=false;
+  keepAwake();running=true;last=0;$("acc").disabled=false;startGps();loop();
+}
+// po výpadku spojení zkouší znovu sama, asi 10 minut
+async function reconnect(){
+  if(retrying)return;retrying=true;
+  $("con").hidden=false;$("con").disabled=false;
+  for(let n=1;n<=40&&retrying&&!running;n++){
+    status("○ ODPOJENO · zkouším znovu ("+n+")");
+    await new Promise(r=>setTimeout(r,n<4?2000:15000));
+    if(!retrying||running)break;
+    try{await setup();log("ZNOVU PŘIPOJENO")}catch(e){log("pokus "+n+": "+why(e));running=false;try{dev.gatt.disconnect()}catch(x){}}
+  }
+  retrying=false;if(!running)status("○ ODPOJENO");
+}
+async function connect(){
+  if(!navigator.bluetooth){status("Otevři stránku v aplikaci Bluefy.");return}
+  retrying=false;
+  try{
+    at("výběr adaptéru (vyber OBDII)");
+    dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[U("fff0")]});
+    dev.addEventListener("gattserverdisconnected",disconnected);
+    $("con").disabled=true;
+    await setup();
+  }catch(e){
+    log("CHYBA ("+step+"): "+why(e));status("Nepovedlo se ("+step+"): "+why(e));$("con").disabled=false;
+    if(dev&&dev.gatt.connected)dev.gatt.disconnect();
+  }
+}
+// kódy: když přijde méně bajtů, než odpověď ohlásí, čti znovu
+async function readCodes(m,head,can){
+  let best={list:[],full:false};
+  for(let n=0;n<3;n++){
+    const r=await cmd(m,8000);
+    const len=r.match(/^\s*([0-9A-F]{3})\s*[\r\n]/i);
+    const f=frames(r).filter(l=>l.startsWith(head));
+    const list=[];let full=f.length>0||/NO DATA/i.test(r);
+    for(const x of f){
+      let d=bytes(x.slice(2));
+      if(len&&bytes(x).length<parseInt(len[1],16))full=false;
+      if(can){if(d.length<1+d[0]*2)full=false;d=d.slice(1,1+d[0]*2)}
+      for(let i=0;i+1<d.length;i+=2)if(d[i]||d[i+1])list.push(code(d[i],d[i+1]));
+    }
+    if(full||list.length>best.list.length)best={list,full};
+    if(full)break;
+  }
+  return best;
+}
+async function dtcs(){
+  set("codes","Čtu…");
+  const can=parseInt((await cmd("ATDPN")).replace(/^A/i,""),16)>=6;
+  const hidden=store.get("hidden",[]),box=$("codes"),res=[];
+  for(const [m,head,name] of [["03","43","Uložené"],["07","47","Čekající"]])res.push([name,await readCodes(m,head,can)]);
+  box.textContent="";
+  for(const [name,{list,full}] of res){
+    const vis=list.filter(c=>!hidden.includes(c));
+    const p=document.createElement("div");
+    p.textContent=name+": "+(vis.join(", ")||(full?"žádné":"nenačteno"))+(full?"":" (neúplné)")+(list.length>vis.length?" · skryto "+(list.length-vis.length):"");
+    box.append(p);log(p.textContent);
+  }
+  const b=document.createElement("button"),has=hidden.length>0;
+  b.textContent=has?"Zobrazit i skryté kódy":"Skrýt známé: P2584, P0101";
+  b.onclick=safe(()=>{store.set("hidden",has?[]:["P2584","P0101"]);return dtcs()});
+  box.append(b);
+}
+$("fill").onclick=()=>{
+  const n=id=>parseFloat($(id).value.replace(",","."))||0,l=n("fL"),price=n("fP"),k=n("fK");
+  if(price)cal.price=price;
+  if(n("fB"))cal.base=n("fB");
+  cal.w={...wear()};for(const k in W){const v=n(k);if(v>0||(v===0&&$(k).value.trim()==="0"&&!/Km|Year/.test(k)))cal.w[k]=v}
+  let msg="Uloženo.";
+  if(cal.fills&&l>0&&k>50&&cal.km>50){
+    const f=cal.factor*(l/k)/(cal.l/cal.km);
+    if(f>.5&&f<2){cal.factor=f;msg="Skutečná spotřeba "+fmt(l/k*100)+" l/100 km, odhad upraven."}else msg="Čísla moc nesedí, odhad neměním. Zkontroluj je."
+  }else if(cal.fills)msg="Uloženo. Na opravu odhadu je potřeba aspoň 50 km zaznamenaných appkou.";
+  if(l>0){cal.fills++;cal.l=0;cal.km=0}else msg="Uloženo.";
+  store.set("cal",cal);set("fillmsg",msg);showRide();showWear();
+};
+$("exp").onclick=async()=>{
+  if(!trip.length){status("Zatím není co exportovat.");return}
+  const csv="cas;otacky;rychlost;zatez;tlak_sani_kPa;voda;napeti;rail_bar;sirka;delka;vyska_m;presnost_m\n"+trip.map(r=>r.map(x=>x??"").join(";")).join("\n");
+  const file=new File([csv],"v50-jizda.csv",{type:"text/csv"});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file]});
+    else{await navigator.clipboard.writeText(csv);status("Záznam zkopírován do schránky.")}}
+  catch(e){status("Export: "+why(e))}
+};
+// GPS: poloha, výška, nastoupáno / naklesáno
+const G={};let watch=null,prof=[],up=0,down=0,ref=null,dist=0,prev=null;
+function startGps(){
+  if(!navigator.geolocation){set("gps","GPS tu nejde");return}
+  set("gps","hledám GPS…");
+  watch=navigator.geolocation.watchPosition(onPos,e=>set("gps",e.code===1?"GPS nepovolena":"GPS bez signálu"),{enableHighAccuracy:true,maximumAge:1000});
+}
+function stopGps(){if(watch!=null)navigator.geolocation.clearWatch(watch);watch=null}
+// po výpadku (appka na pozadí, odpojený adaptér) doplní chybějící km z GPS vzdušnou čarou
+let fix=store.get("fix",null);
+function fillGap(lat,lon){
+  const now=Date.now(),f=fix;fix={lat,lon,t:now,km:ride.km,id:ride.id};store.set("fix",fix);
+  if(!f||!f.id||f.id!==ride.id)return;
+  const h=(now-f.t)/3600000;if(h<15/3600||h>.5)return;
+  const d=far([f.lat,f.lon],[lat,lon]),miss=d-(ride.km-f.km);
+  if(miss<.3||d/h>180)return;
+  const rate=ride.km>1?ride.l/ride.km:base()/100;
+  ride.km+=miss;ride.l+=miss*rate;cal.km+=miss;cal.l+=miss*rate;km+=miss;ride.gk=(ride.gk||0)+miss;fix.km=ride.km;store.set("fix",fix);
+  set("gapmsg","Výpadek "+Math.max(1,Math.round(h*60))+" min: doplněno "+fmt(miss)+" km z GPS (odhad, celkem "+fmt(ride.gk)+" km)");
+  set("km",fmt(km));persist();showRide();
+}
+function onPos({coords:c}){
+  G.lat=+c.latitude.toFixed(6);G.lon=+c.longitude.toFixed(6);G.acc=Math.round(c.accuracy);
+  G.alt=c.altitude==null?undefined:Math.round(c.altitude);
+  set("gps","±"+G.acc+" m");
+  if(c.accuracy>40){return}
+  fillGap(c.latitude,c.longitude);
+  if(prev){const k=Math.cos(c.latitude*Math.PI/180);dist+=Math.hypot(c.latitude-prev[0],(c.longitude-prev[1])*k)*111.32}
+  prev=[c.latitude,c.longitude];
+  if(!ride.a)ride.a=prev;ride.b=prev;
+  if(G.alt==null||(c.altitudeAccuracy!=null&&c.altitudeAccuracy>25))return;
+  addAlt(dist,G.alt);
+  // změny pod 6 m jsou šum
+  if(ref==null)ref=G.alt;else if(G.alt-ref>=6){up+=G.alt-ref;ref=G.alt}else if(ref-G.alt>=6){down+=ref-G.alt;ref=G.alt}
+  set("alt",G.alt+" m n. m.");set("climb","↑ "+Math.round(up)+" m · ↓ "+Math.round(down)+" m");
+  const end=prof[prof.length-1];
+  if(!end||dist-end[0]>.05){prof.push([dist,G.alt]);if(prof.length>1500)prof=prof.filter((_,i)=>i%2===0);draw()}
+}
+function draw(){
+  if(prof.length<2)return;
+  const a=prof.map(p=>p[1]),lo=Math.min(...a),span=Math.max(30,Math.max(...a)-lo),max=prof[prof.length-1][0]||1;
+  $("prof").firstElementChild.setAttribute("points",prof.map(p=>(p[0]/max*300).toFixed(1)+","+(68-(p[1]-lo)/span*64).toFixed(1)).join(" "));
+}
+// zrychlení z rychlosti auta: čas mezi vzorky se dopočítává
+let samples=[];
+function gmeter(){
+  const t=performance.now()/1000,v=S.spd;
+  if(samples.length&&t-samples[samples.length-1].t>3)samples=[];
+  samples.push({t,v});
+  while(samples.length>2&&t-samples[1].t>=.9)samples.shift();
+  const o=samples[0];let a=t-o.t>=.6?(v-o.v)/3.6/(t-o.t):0;
+  if(Math.abs(a)>12)a=0;
+  const col=a>0.2?"#3ddc84":a<-3?"#e10600":a<-1?"#ffd60a":"#00d2ff",h=Math.min(50,Math.abs(a)/5*50);
+  const f=$("mfill");f.style.height=h+"%";f.style.background=col;f.style.bottom=a>0?"50%":"auto";f.style.top=a>0?"auto":"50%";
+  set("aw",!v?"STOJÍŠ":a>.4?"ZRYCHLUJEŠ":a<-3?"PRUDCE BRZDÍŠ":a<-1?"BRZDÍŠ":a<-.2?"DOBÍHÁŠ":"DRŽÍŠ RYCHLOST");$("aw").style.color=col;
+  set("akw",Math.round(1550*Math.abs(a)*v/3.6/1000));set("ams",(a>0?"+":a<0?"−":"")+fmt(Math.abs(a))+" m/s²");set("spd",v);
+  ride.au=Math.max(ride.au,a);ride.ad=Math.max(ride.ad,-a);set("aup",fmt(ride.au));set("adn",fmt(ride.ad));
+}
+let acc=null;
+function measure(){
+  if(!acc)return;
+  const now=performance.now()/1000,v=S.spd;
+  if(acc.t0==null){if(v===0)acc.wait=now;else if(acc.wait!=null){acc.t0=acc.wait;acc.t=acc.wait;acc.v=0}else return;if(acc.t0==null)return}
+  const dt=now-acc.t,d=acc.d+(acc.v+v)/2/3.6*dt;
+  const cross=(key,from,to,x)=>{if(acc.r[key]==null&&from<x&&to>=x)acc.r[key]=acc.t+dt*(x-from)/(to-from)-acc.t0};
+  cross("100 m",acc.d,d,100);cross("200 m",acc.d,d,200);cross("402 m",acc.d,d,402);cross("0–100 km/h",acc.v,v,100);
+  acc.t=now;acc.v=v;acc.d=d;
+  const out=Object.entries(acc.r).map(([k,t])=>k+": "+fmt(t)+" s").join(" · ");
+  set("accres",out||"Měřím… "+fmt(now-acc.t0)+" s");
+  if(acc.r["402 m"]!=null||(d>20&&v===0)){log("ZRYCHLENÍ "+out);set("accres",out||"Měření přerušeno.");acc=null;$("acc").textContent="Připravit měření (z místa)"}
+}
+$("acc").onclick=()=>{
+  if(acc){acc=null;$("acc").textContent="Připravit měření (z místa)";set("accres","Zrušeno.");return}
+  if(S.spd!==0){set("accres","Nejdřív zastav.");return}
+  acc={t0:null,wait:null,d:0,r:{}};$("acc").textContent="Zrušit měření";set("accres","Připraveno, rozjeď se.");last=0;
+};
+$("new").onclick=()=>{
+  if(!confirm("Začít novou jízdu? Tahle se uloží do tras, podrobný záznam se smaže (export udělej předem)."))return;
+  saveRide();set("gapmsg","");fix=null;store.set("fix",null);
+  trip=[];store.set("trip2",trip);ride=NEW();store.set("ride",ride);showRide();showEco();$("rName").value="";set("rSave","Uložit tuhle jízdu");set("aup","0,0");set("adn","0,0");prof=[];up=down=dist=km=0;ref=prev=null;
+  $("prof").firstElementChild.setAttribute("points","");set("climb","↑ 0 m · ↓ 0 m");set("km","0,0");persist();
+};
+const path=store.get("path",null);
+if(path){({prof,up,down,dist,ref,km,prev}=path);draw();set("km",fmt(km));set("climb","↑ "+Math.round(up)+" m · ↓ "+Math.round(down)+" m")}
+showRide();showEco();showHist();showWear();
+const safe=f=>()=>Promise.resolve(f()).catch(e=>{log("CHYBA: "+why(e));status(why(e))});
+$("con").onclick=connect;
+if(navigator.serviceWorker)navigator.serviceWorker.register("sw.js").then(()=>set("off","offline: připraveno"),()=>set("off","offline: nepodařilo se zapnout (chybí sw.js?)"));
+else set("off","offline: tenhle prohlížeč ho neumí");
+$("sup").onclick=safe(supported);
+$("dtc").onclick=safe(dtcs);
+$("cp").onclick=()=>navigator.clipboard.writeText(logs.join("\n")).then(()=>status("Záznam zkopírován."),()=>status("Kopírování nejde, udělej snímek."));
+</script>
+</body>
+</html>
