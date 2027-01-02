@@ -52,7 +52,7 @@ body.eco #eco,body.sport #sport{display:block}body.sport #dial{display:none}
 </head>
 <body>
 <main>
-<header><h1>VOLVO V50 <small style="display:inline">v19</small></h1><span id="st">○ NEPŘIPOJENO</span></header>
+<header><h1>VOLVO V50 <small style="display:inline">v24</small></h1><span id="st">○ NEPŘIPOJENO</span></header>
 <button id="con" class="red">Připojit adaptér</button>
 <div id="modes"><button id="m0">ZÁKLAD</button><button id="m1">ECO</button><button id="m2">SPORT</button></div>
 <div id="eco"><div style="color:#3ddc84;font-weight:700">ECO SKÓRE</div><div class="huge" id="eS">–</div><div id="eTip" style="margin:6px 0 10px;font-size:15px">Hodnotím po prvním kilometru.</div>
@@ -65,7 +65,7 @@ body.eco #eco,body.sport #sport{display:block}body.sport #dial{display:none}
 <div class="sub"><span>Brzdění</span><span id="e0t">–</span></div><div class="bar"><i id="e0"></i></div>
 <div class="sub"><span>Rozjezdy a zrychlování</span><span id="e1t">–</span></div><div class="bar"><i id="e1"></i></div>
 <div class="sub"><span>Otáčky</span><span id="e2t">–</span></div><div class="bar"><i id="e2"></i></div>
-<div class="sub"><span>Dobíhání se zařazeným kvaltem</span><span id="e3t">–</span></div><div class="bar"><i id="e3"></i></div>
+<div class="sub"><span>Dobíhání (kvalt i neutrál)</span><span id="e3t">–</span></div><div class="bar"><i id="e3"></i></div>
 </div></div>
 <div id="sport"><div style="color:#ff4d48;font-weight:700">VÝKON · ODHAD</div><div class="huge" id="pK">0</div><div>kW · <span id="pN">0</span> Nm</div>
 <div class="bar" style="margin-top:10px"><i id="pB" style="background:#e10600"></i></div>
@@ -211,7 +211,7 @@ const cal=store.get("cal",{factor:1,price:0,l:0,km:0,fills:0});
 let trip=store.get("trip2",[]),recent=[],last=0,km=0,warned=false;
 const S={};
 let baro=store.get("baro",97); // tlak okolí, měří se při stojícím motoru
-const NEW=()=>({id:0,km:0,l:0,t:0,nKm:0,nT:0,nL:0,a:null,b:null,au:0,ad:0,mv:0,hr:0,co:0,hb:0,ha:0,xk:0,xn:0,xb:0,sv:0,wb:0,wr:0,wi:0,rk0:0,rk1:0,rk2:0,rl0:0,rl1:0,rl2:0});
+const NEW=()=>({id:0,km:0,l:0,t:0,nKm:0,nT:0,nL:0,a:null,b:null,au:0,ad:0,mv:0,hr:0,co:0,hb:0,ha:0,xk:0,xn:0,xb:0,sv:0,wb:0,wr:0,wi:0,nb:0,dg:0,dz:0,rk0:0,rk1:0,rk2:0,rl0:0,rl1:0,rl2:0});
 let ride=Object.assign(NEW(),store.get("ride",{}));
 const fmt=(x,n=1)=>x.toFixed(n).replace(".",",");
 const set=(id,v)=>$(id).textContent=v;
@@ -231,10 +231,10 @@ const ROADS=["Město","Okreska","Dálnice"];
 let learn=store.get("learn",[[0,0],[0,0],[0,0]]),saveT=0;
 // kdy otáčky vadí: šlo by o stupeň výš, nebo se motor dusí pod plynem
 function rpmFault(rpm,spd,load){
-  const g=gear(rpm,spd);if(g==="N")return null;
+  const g=gear(rpm,spd);if(g==="N"||load<3)return null; // brzdění motorem neteče nafta, netrestat
   if(g>=2&&rpm<1350&&load>60)return "low";
   const min=load<40?1700:1900; // rezerva, ať rada nikdy nevede k dušení motoru
-  if(rpm>3000||(g<6&&load<60&&rpm*K[g]/K[g-1]>=min+50))return "high";
+  if(rpm>3000||(grade()<=.03&&g<6&&load<60&&rpm*K[g]/K[g-1]>=min+50))return "high"; // do kopce nižší kvalt nevadí
   return null;
 }
 function gear(rpm,spd){
@@ -243,6 +243,15 @@ function gear(rpm,spd){
   let g=0;for(let i=1;i<6;i++)if(Math.abs(Math.log(r/K[i]))<Math.abs(Math.log(r/K[g])))g=i;
   return g+1;
 }
+// sklon z GPS na posledních cca 200 m; dist v km, alt v m
+let hp=[],slope=0,slopeT=-1e9;
+function addAlt(d,alt){
+  if(hp.length&&d<hp[hp.length-1][0])hp=[];
+  hp.push([d,alt]);while(hp.length>2&&d-hp[1][0]>=.2)hp.shift();
+  const run=(d-hp[0][0])*1000;
+  slope=run>=150?Math.max(-.15,Math.min(.15,(alt-hp[0][1])/run)):0;slopeT=performance.now();
+}
+const grade=()=>performance.now()-slopeT<5000?slope:0;
 function render(){
   const {rpm,spd,load}=S;
   if(rpm!=null){set("rpm",rpm);[...$("revs").children].forEach((e,i)=>e.style.background=i<Math.round(rpm/450)?(i<6?"#3ddc84":i<8?"#ffd60a":"#e10600"):"#262b33")}
@@ -269,7 +278,7 @@ function render(){
     if(spd>10&&gear(rpm,spd)==="N"){ride.nKm+=dk;ride.nT+=dt;ride.nL+=dl}}
   showRide();score(dt);
 }
-let vref=null,event=0,stopT=0;
+let vref=null,event=0,stopT=0,glide=null;
 function score(dt){
   const {rpm,spd,load,map}=S,r=ride,now=performance.now()/1000;
   if(dt&&spd>5){r.mv+=dt;if(rpmFault(rpm,spd,load))r.hr+=dt;if(spd>30&&rpm>1100&&load<3)r.co+=dt}
@@ -288,11 +297,25 @@ function score(dt){
       if(g!=="N"&&g>1&&Math.abs(k/K[g-1]-1)<.08)K[g-1]=Math.min(K0[g-1]*1.1,Math.max(K0[g-1]*.9,K[g-1]*.98+k*.02))}
     prevK=k;
     if(spd<1){stopT+=dt;if(stopT>30)r.wi+=idle}else stopT=0}
+  const sl=grade();
+  // dojezd = úsek bez plynu (s kvaltem i na neutrál); brzdění na konci před semaforem či kruháčem nevadí
+  if(dt){const n=spd>10&&gear(rpm,spd)==="N"&&load<30,free=spd>10&&(n||load<3);
+    if(free){if(!glide)glide={v:spd,t:now,hb:r.hb,nd:0,br:false};glide.last=now;if(n&&sl<-.03)glide.nd+=dt}
+    if(glide&&(spd<=10||now-glide.last>2)){
+      const sec=(spd<=10?now:glide.last)-glide.t,slow=spd<=35;
+      // pozvolný dojezd až k pomalé jízdě bez prudkého brzdění = bod navíc
+      if(slow&&sec>=6&&glide.v-spd>=15&&(glide.v-spd)/3.6/sec<1.5&&r.hb===glide.hb)r.dz++;
+      // neutrál z kopce ubírá jen když se na něm brzdilo, aby auto neujíždělo
+      if(!slow&&glide.br)r.nb+=glide.nd;
+      glide=null}}
+  // z kopce: bonus za brzdění motorem, podle strmosti
+  if(dt&&spd>20&&sl<-.02&&load<3&&gear(rpm,spd)!=="N")r.dg+=dt*Math.min(1,-sl/.08);
   // prudké brzdění / zrychlení z rychlosti auta, jedna událost nejvýš jednou za 4 s
   if(!vref||now-vref.t>4)vref={t:now,v:spd};
   else if(now-vref.t>=1){const sec=now-vref.t,a=(spd-vref.v)/3.6/sec,vm=(spd+vref.v)/7.2;vref={t:now,v:spd};
-    if(a<-1)r.wb+=1550*(-a-.7)*vm*sec/10.8e6; // energie spálená v brzdách přepočtená na naftu
-    if(now-event>4){if(a<-2){r.hb++;event=now}else if(a>1.5){r.ha++;event=now}}}
+    if(a<-1&&glide&&sl<-.03)glide.br=true;
+    if(a<-1&&sl>-.03)r.wb+=1550*(-a-.7)*vm*sec/10.8e6; // energie spálená v brzdách přepočtená na naftu
+    if(now-event>4){if(a<(sl<-.03?-3.5:-2)){r.hb++;event=now}else if(a>(sl>.03?2:1.5)){r.ha++;event=now}}}
   const T=!rpm?0:rpm<1000?180:rpm<2000?180+(rpm-1000)*.14:rpm<2750?320:Math.max(200,320-(rpm-2750)*.08);
   const nm=Math.round(load/100*T*1.2),kw=Math.round(nm*rpm*Math.PI/30/1000),bar=Math.max(0,((map||baro)-baro)/100);
   r.xk=Math.max(r.xk,kw);r.xn=Math.max(r.xn,nm);r.xb=Math.max(r.xb,bar);
@@ -304,10 +327,10 @@ function score(dt){
 function eco(r){
   if(r.km<1||!r.mv)return null;
   const per=Math.max(r.km,5)/10,clip=x=>Math.max(0,Math.min(100,Math.round(x)));
-  const parts=[clip(100-r.hb/per*30),clip(100-r.ha/per*30),clip(100-r.hr/r.mv*300),clip(40+r.co/r.mv*400-r.nT/r.mv*300)];
-  return {parts,total:Math.round(.95*(.35*parts[0]+.25*parts[1]+.15*parts[2]+.25*parts[3])) /* strop 95: žádná jízda není úplně eko */};
+  const parts=[clip(100-r.hb/per*30),clip(100-r.ha/per*30),clip(100-r.hr/r.mv*300),clip(40+(r.co+Math.max(0,r.nT-r.nb))/r.mv*400-r.nb/r.mv*300)];
+  return {parts,total:Math.min(95,Math.round(Math.min(5,(r.dg||0)/10)+Math.min(5,r.dz||0))+Math.round(.95*(.35*parts[0]+.25*parts[1]+.15*parts[2]+.25*parts[3])))}; // strop 95: žádná jízda není úplně eko;
 }
-const TIPS=["Brzdi dřív a plynuleji.","Zrychluj jemněji.","Řaď včas a motor pod plynem nedus.","Nech zařazený kvalt a dobíhej bez plynu."];
+const TIPS=["Brzdi dřív a plynuleji.","Zrychluj jemněji.","Řaď včas a motor pod plynem nedus.","Víc dobíhej bez plynu, ať nemusíš brzdit."];
 function showEco(){
   const e=eco(ride),r=ride,lost=r.wb+r.wr+r.wi;
   const money=l=>fmt(l,2)+" l"+(cal.price?" · "+Math.round(l*cal.price)+" Kč":"");
@@ -316,7 +339,7 @@ function showEco(){
   set("eS",e?e.total:"–");
   for(let i=0;i<4;i++){set("e"+i+"t",e?e.parts[i]+" / 100":"–");$("e"+i).style.width=(e?e.parts[i]:0)+"%";$("e"+i).style.background=!e||e.parts[i]>=80?"#3ddc84":e.parts[i]>=50?"#ffd60a":"#e10600"}
   const g=S.rpm!=null?gear(S.rpm,S.spd):"N",f=g==="N"?null:rpmFault(S.rpm,S.spd,S.load);
-  set("eNow",ROADS[road]+" · "+(g==="N"?"neutrál":g+". kvalt")+(f==="high"?" · zařaď "+(g<6?g+1:"niž plyn"):f==="low"?" · podřaď":g==="N"?"":" · otáčky OK"));
+  set("eNow",ROADS[road]+" · "+(g==="N"?"neutrál":g+". kvalt")+(f==="high"?" · zařaď "+(g<6?g+1:"niž plyn"):f==="low"?" · podřaď":g==="N"?"":" · otáčky OK")+" · sklon "+Math.round(grade()*100)+" % · bonus z kopce +"+Math.round(Math.min(5,r.dg/10))+" · za dojezdy +"+Math.min(5,r.dz));
   const av=(k,l)=>k>.5?fmt(l/k*100):"–";
   set("eRoads",ROADS.map((n,i)=>n+" "+av(r["rk"+i],r["rl"+i])+" (obvykle "+av(...learn[i])+")").join(" · "));
   const drop=e&&e.parts.map((x,i)=>(100-x)*[.35,.25,.15,.25][i]);
@@ -506,6 +529,7 @@ function onPos({coords:c}){
   prev=[c.latitude,c.longitude];
   if(!ride.a)ride.a=prev;ride.b=prev;
   if(G.alt==null||(c.altitudeAccuracy!=null&&c.altitudeAccuracy>25))return;
+  addAlt(dist,G.alt);
   // změny pod 6 m jsou šum
   if(ref==null)ref=G.alt;else if(G.alt-ref>=6){up+=G.alt-ref;ref=G.alt}else if(ref-G.alt>=6){down+=ref-G.alt;ref=G.alt}
   set("alt",G.alt+" m n. m.");set("climb","↑ "+Math.round(up)+" m · ↓ "+Math.round(down)+" m");
